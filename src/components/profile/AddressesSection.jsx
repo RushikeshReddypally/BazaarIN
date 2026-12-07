@@ -18,7 +18,7 @@ export default function AddressesSection({ user, showToast }) {
 
   async function handleSave() {
     if (!editing.label.trim() || !editing.neighbourhood.trim()) {
-      showToast('Neighbourhood and a label are required', '✕')
+      showToast('Neighbourhood and a label are required', 'error')
       return
     }
     setSaving(true)
@@ -33,9 +33,9 @@ export default function AddressesSection({ user, showToast }) {
     }
     const { error } = editing.id ? await updateAddress(editing.id, payload) : await addAddress(payload)
     setSaving(false)
-    if (error) { showToast(error.message || 'Failed to save address', '✕'); return }
+    if (error) { showToast(error.message || 'Failed to save address', 'error'); return }
     setEditing(null)
-    showToast('Address saved', '✓')
+    showToast('Address saved', 'success')
   }
 
   async function handleDelete(id) {
@@ -43,7 +43,7 @@ export default function AddressesSection({ user, showToast }) {
     setDeletingId(id)
     const { error } = await deleteAddress(id)
     setDeletingId(null)
-    if (error) showToast(error.message || 'Failed to delete', '✕')
+    if (error) showToast(error.message || 'Failed to delete', 'error')
     else showToast('Address removed')
   }
 

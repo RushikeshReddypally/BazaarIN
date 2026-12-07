@@ -20,6 +20,7 @@ import AlertTriangleIcon from './icons/AlertTriangleIcon'
 import ClockIcon from './icons/ClockIcon'
 import CartIcon from './icons/CartIcon'
 import FlagIcon from './icons/FlagIcon'
+import Fi from './icons/Fi'
 
 const ChevL = ChevronLeftIcon
 const ChevR = ChevronRightIcon
@@ -147,7 +148,7 @@ export default function ListingDetailModal() {
     setDeleting(true)
     const { error } = await supabase.from('listings').delete().eq('id', listing.id)
     setDeleting(false)
-    if (error) { showToast('Failed to delete', '✕'); return }
+    if (error) { showToast('Failed to delete', 'error'); return }
     setActiveListing(null); bumpListings(); showToast('Listing deleted')
   }
 
@@ -155,20 +156,20 @@ export default function ListingDetailModal() {
     const { error } = await supabase.from('listings')
       .update({ badge: 'Sold', badge_class: 'badge-sold', sold_at: new Date().toISOString() })
       .eq('id', listing.id)
-    if (error) { showToast('Failed to update', '✕'); return }
+    if (error) { showToast('Failed to update', 'error'); return }
     setListing(l => ({ ...l, badge: 'Sold', badge_class: 'badge-sold', sold_at: new Date().toISOString() }))
     bumpListings()
-    showToast('Marked as Sold — listing removes in 48 hrs. Unmark to keep it.', '✓')
+    showToast('Marked as Sold — listing removes in 48 hrs. Unmark to keep it.', 'success')
   }
 
   async function handleUnmarkSold() {
     const { error } = await supabase.from('listings')
       .update({ badge: null, badge_class: null, sold_at: null })
       .eq('id', listing.id)
-    if (error) { showToast('Failed to update', '✕'); return }
+    if (error) { showToast('Failed to update', 'error'); return }
     setListing(l => ({ ...l, badge: null, badge_class: null, sold_at: null }))
     bumpListings()
-    showToast('Listing is active again', '✓')
+    showToast('Listing is active again', 'success')
   }
 
   return (
@@ -380,7 +381,7 @@ export default function ListingDetailModal() {
                   <div style={{ fontSize: 15, fontWeight: 700, color: '#1a1a2e', display: 'flex', alignItems: 'center', gap: 5 }}>
                     {seller_name}
                     {sellerVerified && (
-                      <span title="Verified seller" style={{ background: '#1d3a6e', color: '#fff', borderRadius: '50%', width: 16, height: 16, fontSize: 8, fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
+                      <span title="Verified seller" style={{ background: '#1d3a6e', color: '#fff', borderRadius: '50%', width: 16, height: 16, fontSize: 8, fontWeight: 900, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Fi icon="rr-check" size={8} /></span>
                     )}
                   </div>
                   <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 2 }}>Member · BazaarTrade</div>
@@ -478,7 +479,7 @@ export default function ListingDetailModal() {
                     if (!inCart) {
                       return (
                         <button
-                          onClick={() => { addToCart(listing); showToast('Added to cart', '🛒') }}
+                          onClick={() => { addToCart(listing); showToast('Added to cart', 'cart') }}
                           style={{
                             width: '100%', padding: '13px', borderRadius: 99,
                             border: '1.5px solid #e5e7eb', background: '#fff', color: '#374151',
@@ -509,7 +510,7 @@ export default function ListingDetailModal() {
                           In Cart · View Cart
                         </button>
                         <button
-                          onClick={() => { removeFromCart(listing.id); showToast('Removed from cart', '🛒') }}
+                          onClick={() => { removeFromCart(listing.id); showToast('Removed from cart', 'cart') }}
                           title="Remove from cart"
                           style={{
                             padding: '13px 16px', border: 'none', borderLeft: '1.5px solid #bfdbfe',

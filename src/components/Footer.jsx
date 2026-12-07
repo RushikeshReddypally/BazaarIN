@@ -63,7 +63,10 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <div>© 2026 BazaarTrade.in · Made with love in India</div>
+          <div>
+            © 2026 BazaarTrade.in · Made with love in India
+            <span style={{ opacity: 0.6 }}> · Icons: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Uicons by Flaticon</a></span>
+          </div>
           <div className="footer-badges">
             <div className="app-badge">
               <AppStoreIcon size={14} style={{ flexShrink: 0 }} />

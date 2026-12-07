@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useVerification } from '../../hooks/useVerification'
 import { supabase } from '../../lib/supabase'
 import VerificationRequestModal from '../VerificationRequestModal'
+import Fi from '../icons/Fi'
 
 const COLORS = ['#4a4e69', '#9a8c98', '#c9ada7', '#22223b', '#e76f51', '#2a9d8f']
 
@@ -74,17 +75,17 @@ export default function BasicInfoSection({ user, showToast }) {
 
     setSaving(false)
     if (error) {
-      showToast(error.message || 'Failed to save profile', '✕')
+      showToast(error.message || 'Failed to save profile', 'error')
       console.error('Profile save error:', error)
     } else {
-      showToast('Profile saved! ✓', '✓')
+      showToast('Profile saved!', 'success')
     }
   }
 
   async function handleVerifyDocs(docs) {
     const { error } = await requestVerification({ full_name: [form.firstName, form.lastName].filter(Boolean).join(' '), ...docs })
-    if (error) { showToast("Couldn't send request — try again later", '✕'); throw error }
-    showToast('Verification request sent!', '✓')
+    if (error) { showToast("Couldn't send request — try again later", 'error'); throw error }
+    showToast('Verification request sent!', 'success')
   }
 
   const initials = (form.firstName || form.lastName)
@@ -112,7 +113,7 @@ export default function BasicInfoSection({ user, showToast }) {
               </span>
               {isVerified && (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: 99, padding: '2px 9px', fontSize: 10.5, fontWeight: 700 }}>
-                  ✓ VERIFIED USER
+                  <Fi icon="sr-badge-check" size={11} /> VERIFIED USER
                 </span>
               )}
             </div>

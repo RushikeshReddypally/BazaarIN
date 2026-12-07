@@ -1,13 +1,12 @@
 import { motion, useAnimation } from 'motion/react'
 import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react'
 
-// Generic hover-animated SVG wrapper, matching the API/behavior of the
-// lucide-animated icons used elsewhere (forwardRef + imperative start/stop,
-// or automatic hover trigger when unused). Pass `variants`/`transition` and
-// the raw <path>/<circle> children to build a new animated icon without
-// repeating the boilerplate.
+// Generic hover-animated icon wrapper (forwardRef + imperative start/stop, or
+// automatic hover trigger when unused). Pass `variants`/`transition` plus
+// either `fi` — a Flaticon UIcon name such as 'rr-comment' (see Fi.jsx) — or,
+// for brand logos Flaticon doesn't carry, raw <path>/<circle> SVG children.
 const AnimatedIcon = forwardRef(({
-  onMouseEnter, onMouseLeave, className, size = 28,
+  onMouseEnter, onMouseLeave, className, size = 28, fi, color,
   variants, transition, fill = 'none', viewBox = '0 0 24 24',
   stroke = 'currentColor', strokeWidth = '2',
   children, style, ...props
@@ -32,6 +31,23 @@ const AnimatedIcon = forwardRef(({
     if (isControlledRef.current) onMouseLeave?.(e)
     else controls.start('normal')
   }, [controls, onMouseLeave])
+
+  if (fi) {
+    return (
+      <div className={className} style={{ lineHeight: 0, ...style }} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} {...props}>
+        <motion.i
+          aria-hidden="true"
+          animate={controls}
+          className={`fi fi-${fi}`}
+          initial="normal"
+          // Callers written for the old SVG icons set colour via `stroke`.
+          style={{ fontSize: size, width: size, height: size, color: color ?? (stroke !== 'currentColor' ? stroke : undefined) }}
+          transition={transition}
+          variants={variants}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className={className} style={{ lineHeight: 0, ...style }} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} {...props}>

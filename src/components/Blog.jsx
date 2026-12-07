@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useSEO } from '../hooks/useSEO'
+import Fi from './icons/Fi'
 
 const CAT = {
   tips:       { bg: '#f0fdf4', color: '#166534', label: 'Tips' },
@@ -59,7 +60,7 @@ function BlogPostModal({ post, onClose }) {
           <button
             onClick={onClose}
             style={{ position: 'absolute', top: 14, right: 14, width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', cursor: 'pointer', fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          >✕</button>
+          ><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
           <div style={{ position: 'absolute', bottom: 16, left: 20, right: 20 }}>
             <span style={{ background: cat.bg, color: cat.color, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 99 }}>{cat.label}</span>
             <div style={{ fontSize: 22, fontWeight: 900, color: '#fff', marginTop: 8, lineHeight: 1.3, letterSpacing: '-0.4px' }}>{post.title}</div>
@@ -100,7 +101,7 @@ function BlogCard({ post, onClick }) {
       <div style={{ height: 180, background: 'linear-gradient(135deg,#1a1a2e,#2d3561)', position: 'relative', overflow: 'hidden', flexShrink: 0 }}>
         {post.cover_image
           ? <img src={post.cover_image} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: 52, opacity: 0.2 }}>📝</div>
+          : <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: 52, opacity: 0.2 }}><Fi icon="rr-document" /></div>
         }
         <div style={{ position: 'absolute', top: 12, left: 12, background: cat.bg, color: cat.color, fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 99 }}>{cat.label}</div>
       </div>

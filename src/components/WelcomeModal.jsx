@@ -4,6 +4,7 @@ import { states } from '../data/locations'
 import MapPinIcon from './icons/MapPinIcon'
 import GpsIcon from './icons/GpsIcon'
 import SearchIcon from './icons/SearchIcon'
+import Fi from './icons/Fi'
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/reverse'
 
@@ -255,7 +256,7 @@ export default function WelcomeModal() {
                     <button
                       onClick={() => { setQuery(''); setSelectedState(null) }}
                       style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', fontSize: 14 }}
-                    >✕</button>
+                    ><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
                   )}
                 </div>
               </div>

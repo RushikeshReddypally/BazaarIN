@@ -10,7 +10,7 @@ export default function SecuritySection({ user, deleteAccount, showToast }) {
     setSigningOut(true)
     const { error } = await supabase.auth.signOut({ scope: 'others' })
     setSigningOut(false)
-    showToast(error ? 'Failed to sign out other devices' : 'Signed out of all other devices', error ? '✕' : '✓')
+    showToast(error ? 'Failed to sign out other devices' : 'Signed out of all other devices', error ? 'error' : 'success')
   }
 
   async function handleDelete() {

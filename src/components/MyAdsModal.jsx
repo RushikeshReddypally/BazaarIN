@@ -5,6 +5,7 @@ import { formatPriceFull } from '../utils/format'
 import { states } from '../data/locations'
 import ClockIcon from './icons/ClockIcon'
 import TagIcon from './icons/TagIcon'
+import Fi from './icons/Fi'
 
 function LocationInput({ value, onChange }) {
   const [query, setQuery] = useState(value || '')
@@ -159,7 +160,7 @@ function EditPanel({ ad, onSave, onCancel }) {
                   borderRadius: '50%', background: '#dc2626', color: '#fff',
                   fontSize: 9, fontWeight: 700, border: 'none', cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>✕</button>
+                }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
               </div>
             ))}
             {previews.length < 10 && (
@@ -169,7 +170,7 @@ function EditPanel({ ad, onSave, onCancel }) {
                 alignItems: 'center', justifyContent: 'center', gap: 2,
                 cursor: 'pointer', color: '#9ca3af', fontSize: 10, fontWeight: 600,
               }}>
-                <span style={{ fontSize: 20 }}>📷</span>Add
+                <Fi icon="rr-camera" size={20} />Add
               </button>
             )}
             <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={handleFiles} />
@@ -331,11 +332,11 @@ export default function MyAdsModal() {
     setDeleting(id)
     const { error } = await supabase.from('listings').delete().eq('id', id)
     if (error) {
-      showToast('Failed to delete. Try again.', '✕')
+      showToast('Failed to delete. Try again.', 'error')
     } else {
       setAds(prev => prev.filter(a => a.id !== id))
       bumpListings()
-      showToast('Ad deleted', '🗑️')
+      showToast('Ad deleted', 'delete')
     }
     setDeleting(null)
   }
@@ -368,14 +369,14 @@ export default function MyAdsModal() {
         a.id === ad.id ? { ...a, badge: newBadge, badge_class: newClass, sold_at: soldAt } : a
       ))
       bumpListings()
-      showToast(markAsSold ? 'Marked as Sold — removes in 48 hrs' : 'Unmarked — listing is active again', '✓')
+      showToast(markAsSold ? 'Marked as Sold — removes in 48 hrs' : 'Unmarked — listing is active again', 'success')
     }
   }
 
   function handleSaved(updated) {
     setAds(prev => prev.map(a => a.id === updated.id ? updated : a))
     setEditing(null)
-    showToast('Ad updated!', '✓')
+    showToast('Ad updated!', 'success')
   }
 
   function close() { setMyAdsOpen(false); setEditing(null); setSoldConfirm(null) }
@@ -383,7 +384,7 @@ export default function MyAdsModal() {
   return (
     <div className={`overlay${myAdsOpen ? ' open' : ''}`} style={{ zIndex: 1300 }} onClick={e => e.target === e.currentTarget && close()}>
       <div className="modal modal-wide" style={{ maxWidth: 620, padding: '32px 28px 28px', minHeight: 420, display: 'flex', flexDirection: 'column' }}>
-        <button className="modal-x" onClick={close}>✕</button>
+        <button className="modal-x" onClick={close}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
 
         {/* Mark as Sold confirmation */}
         {soldConfirm && (
@@ -433,7 +434,7 @@ export default function MyAdsModal() {
               <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>Loading your ads…</div>
             ) : ads.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '40px 0' }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📭</div>
+                <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-inbox" style={{ color: '#9ca3af' }} /></div>
                 <div style={{ color: '#6b7280', fontSize: 14 }}>You haven't posted any ads yet.</div>
               </div>
             ) : (

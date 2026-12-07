@@ -1,5 +1,6 @@
 import PaperclipIcon from './icons/PaperclipIcon'
 import SendIcon from './icons/SendIcon'
+import Fi from './icons/Fi'
 
 const steps = [
   {
@@ -48,7 +49,7 @@ export default function HowItWorks() {
           {/* Chat demo */}
           <div className="chat-win">
             <div className="cw-header">
-              <div className="cw-listing-thumb">📱</div>
+              <div className="cw-listing-thumb"><Fi icon="rr-mobile-notch" /></div>
               <div style={{ flex: 1 }}>
                 <div className="cw-listing-title">iPhone 14 Pro 256GB</div>
                 <div className="cw-listing-price">₹72,000</div>
@@ -62,7 +63,7 @@ export default function HowItWorks() {
             <div className="cw-msgs">
               <div className="cm in">
                 <div className="cm-av" style={{ background: '#9a8c98' }}>PK</div>
-                <div className="cm-bub">Hi! Is this still available? 😊</div>
+                <div className="cm-bub">Hi! Is this still available? <Fi icon="rr-smile" style={{ verticalAlign: '-0.15em' }} /></div>
                 <div className="cm-time">10:22</div>
               </div>
               <div className="cm out">

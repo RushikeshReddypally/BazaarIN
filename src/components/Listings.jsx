@@ -11,6 +11,7 @@ import SearchIcon from './icons/SearchIcon'
 import FilterIcon from './icons/FilterIcon'
 import ListViewIcon from './icons/ListViewIcon'
 import PostIcon from './icons/PostIcon'
+import Fi from './icons/Fi'
 
 /* ── Inline filter pill dropdown ── */
 function FilterBtn({ label, options, value, onChange }) {
@@ -162,7 +163,7 @@ function MoreFiltersPanel({ groups, activeSubFilters, onChange, activeCount, onC
         <button onClick={onClose} style={{
           background: 'none', border: 'none', cursor: 'pointer', padding: 4,
           color: '#9ca3af', fontSize: 18, lineHeight: 1,
-        }}>✕</button>
+        }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
       </div>
 
       {/* Filter groups */}
@@ -337,7 +338,7 @@ export default function Listings() {
         .from('listings')
         .select('*')
         .order('created_at', { ascending: false })
-      if (error) showToast('Failed to load listings', '✕')
+      if (error) showToast('Failed to load listings', 'error')
       else {
         const now = Date.now()
         const LIMIT = 48 * 3600 * 1000
@@ -507,7 +508,7 @@ export default function Listings() {
               transition: 'all 0.15s ease',
             }}
           >
-            ✕ Clear
+            <Fi icon="rr-cross-small" /> Clear
           </button>
 
           {/* Sort — pushed to right */}
@@ -555,12 +556,12 @@ export default function Listings() {
         <div className={`lg${view === 'list' ? ' lg-list' : ''}`}>
           {loading ? (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '80px 0' }}>
-              <div style={{ fontSize: 32, marginBottom: 12 }}>⏳</div>
+              <div style={{ fontSize: 32, marginBottom: 12 }}><Fi icon="rr-hourglass-end" style={{ color: '#9ca3af' }} /></div>
               <div style={{ color: 'var(--lilac)', fontSize: 15 }}>Loading listings…</div>
             </div>
           ) : filtered.length === 0 && hasAnyFilter ? (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '80px 0' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
+              <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-search" style={{ color: '#9ca3af' }} /></div>
               <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--indigo)', marginBottom: 6 }}>No listings found</div>
               <div style={{ color: 'var(--lilac)', fontSize: 14, marginBottom: 20 }}>Try different filters or search terms</div>
               <button
@@ -570,7 +571,7 @@ export default function Listings() {
             </div>
           ) : filtered.length === 0 ? (
             <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '80px 0' }}>
-              <div style={{ fontSize: 52, marginBottom: 16 }}>🛍️</div>
+              <div style={{ fontSize: 52, marginBottom: 16 }}><Fi icon="rr-shopping-bag" style={{ color: '#9ca3af' }} /></div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--indigo)', marginBottom: 8 }}>
                 Be the first to post!
               </div>

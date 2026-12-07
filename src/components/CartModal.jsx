@@ -1,6 +1,7 @@
 import { useApp } from '../context/AppContext'
 import { formatPrice } from '../utils/format'
 import BackArrowIcon from './icons/BackArrowIcon'
+import Fi from './icons/Fi'
 
 const GRAD_BG = {
   li1: 'linear-gradient(145deg,#ece4f0,#ddd4e8)',
@@ -63,7 +64,7 @@ export default function CartModal() {
             background: '#fff', borderRadius: 14, border: '1.5px solid #e5e7eb',
             padding: '60px 24px', textAlign: 'center',
           }}>
-            <div style={{ fontSize: 44, marginBottom: 14 }}>🛒</div>
+            <div style={{ fontSize: 44, marginBottom: 14 }}><Fi icon="rr-shopping-cart" style={{ color: '#9ca3af' }} /></div>
             <p style={{ fontWeight: 700, color: '#374151', marginBottom: 6, fontSize: 16 }}>Your cart is empty</p>
             <p style={{ fontSize: 13.5, color: '#9ca3af' }}>Add listings you're interested in and come back to them later</p>
           </div>

@@ -21,6 +21,7 @@ import ShieldIcon from './icons/ShieldIcon'
 import GpsIcon from './icons/GpsIcon'
 import HamburgerIcon from './icons/HamburgerIcon'
 import ChevronIcon from './icons/ChevronIcon'
+import Fi from './icons/Fi'
 
 const GRAD_BG = {
   li1: 'linear-gradient(145deg,#ece4f0,#ddd4e8)',
@@ -93,7 +94,7 @@ function NavSearch() {
         <button
           onClick={() => { setQuery(''); setResults([]); setOpen(false) }}
           style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--lilac)', fontSize: 14, lineHeight: 1, padding: 2 }}
-        >✕</button>
+        ><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
       )}
       {showDrop && (
         <div style={{ position: 'absolute', top: 'calc(100% + 8px)', left: 0, right: 0, background: '#fff', borderRadius: 14, border: '1.5px solid #e5e7eb', boxShadow: '0 12px 40px rgba(0,0,0,0.13)', zIndex: 9999, overflow: 'hidden', minWidth: 340 }}>
@@ -101,7 +102,7 @@ function NavSearch() {
             <div style={{ padding: '18px 16px', textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>Searching…</div>
           ) : results.length === 0 ? (
             <div style={{ padding: '18px 16px', textAlign: 'center' }}>
-              <div style={{ fontSize: 24, marginBottom: 6 }}>🔍</div>
+              <div style={{ fontSize: 24, marginBottom: 6 }}><Fi icon="rr-search" style={{ color: '#9ca3af' }} /></div>
               <div style={{ fontSize: 13, color: '#9ca3af' }}>No results for "{query}"</div>
             </div>
           ) : (
@@ -473,7 +474,7 @@ function UserMenu() {
     { label: 'My Profile', onClick: () => goProfile('basic') },
     { label: 'My Ads', onClick: () => { setOpen(false); setMyAdsOpen(true) } },
     { label: 'My Addresses', onClick: () => goProfile('addresses') },
-    { label: isVerified ? 'Verified ✓' : 'Get Verified', onClick: () => goProfile('basic') },
+    { label: isVerified ? 'Verified' : 'Get Verified', icon: isVerified ? 'sr-badge-check' : null, onClick: () => goProfile('basic') },
     { label: 'Account Settings', onClick: () => goProfile('security') },
   ]
 
@@ -508,7 +509,7 @@ function UserMenu() {
               onMouseEnter={e => e.currentTarget.style.background = '#f9fafb'}
               onMouseLeave={e => e.currentTarget.style.background = 'none'}
             >
-              {item.label}
+              {item.label}{item.icon && <Fi icon={item.icon} size={12} style={{ color: '#1d4ed8', marginLeft: 5, verticalAlign: '-0.1em' }} />}
             </button>
           ))}
           <button
