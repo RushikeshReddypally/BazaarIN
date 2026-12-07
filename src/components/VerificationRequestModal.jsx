@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import CameraIcon from './icons/CameraIcon'
+import Fi from './icons/Fi'
 
 const STEPS = [
   { key: 'aadhaar', title: 'Aadhaar Card', hint: 'Frame your Aadhaar card clearly and take a photo', facingMode: 'environment' },
@@ -107,7 +108,7 @@ export default function VerificationRequestModal({ user, onClose, onSubmit, show
       await onSubmit({ aadhaar_photo_path: uploaded.aadhaar, selfie_photo_path: uploaded.selfie })
       onClose()
     } catch (err) {
-      showToast(err.message || 'Upload failed — try again', '✕')
+      showToast(err.message || 'Upload failed — try again', 'error')
     }
     setUploading(false)
   }
@@ -120,7 +121,7 @@ export default function VerificationRequestModal({ user, onClose, onSubmit, show
   return (
     <div className="overlay open" style={{ zIndex: 1400 }} onClick={e => e.target === e.currentTarget && handleClose()}>
       <div className="modal" style={{ maxWidth: 420 }}>
-        <button className="modal-x" onClick={handleClose}>✕</button>
+        <button className="modal-x" onClick={handleClose}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
 
         {/* Progress bar */}
         <div style={{ display: 'flex', gap: 6, marginBottom: 20 }}>

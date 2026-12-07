@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { states } from '../data/locations'
 import UploadIcon from './icons/UploadIcon'
 import PostIcon from './icons/PostIcon'
+import Fi from './icons/Fi'
 
 // iPhones default to HEIC/HEIF, which no browser except Safari can render —
 // convert to JPEG on selection so previews and stored photos both display everywhere.
@@ -289,7 +290,7 @@ export default function PostAdModal() {
 
     const converted = await Promise.all(rawFiles.map(async file => {
       try { return await toDisplayableFile(file) }
-      catch { showToast(`Couldn't process ${file.name} — try a JPG/PNG instead`, '✕'); return null }
+      catch { showToast(`Couldn't process ${file.name} — try a JPG/PNG instead`, 'error'); return null }
     }))
     const newFiles = converted.filter(Boolean)
 
@@ -310,7 +311,7 @@ export default function PostAdModal() {
       const path = `listings/${listingId}/${Date.now()}_${i}.${ext}`
       const { error } = await supabase.storage.from('listing-images').upload(path, file)
       if (error) {
-        showToast(`Photo ${i + 1} failed: ${error.message}`, '✕')
+        showToast(`Photo ${i + 1} failed: ${error.message}`, 'error')
       } else {
         const { data } = supabase.storage.from('listing-images').getPublicUrl(path)
         urls.push(data.publicUrl)
@@ -348,7 +349,7 @@ export default function PostAdModal() {
     }).select().single()
 
     if (insertErr) {
-      showToast(insertErr.message || 'Failed to post ad. Try again.', '✕')
+      showToast(insertErr.message || 'Failed to post ad. Try again.', 'error')
       setSubmitting(false)
       return
     }
@@ -371,7 +372,7 @@ export default function PostAdModal() {
     setImages([])
     setPreviews([])
     bumpListings()
-    showToast(photosFailed ? 'Ad posted! Photos failed — check storage settings.' : 'Ad posted successfully!', photosFailed ? '⚠' : '✓')
+    showToast(photosFailed ? 'Ad posted! Photos failed — check storage settings.' : 'Ad posted successfully!', photosFailed ? 'warning' : 'success')
   }
 
   function close() {
@@ -388,7 +389,7 @@ export default function PostAdModal() {
   return (
     <div className={`overlay${postOpen ? ' open' : ''}`} style={{ zIndex: 1300 }} onClick={e => e.target === e.currentTarget && close()}>
       <div className="modal modal-wide" style={{ maxWidth: 660, padding: '28px 32px 28px', maxHeight: '92vh', overflowY: 'auto' }}>
-        <button className="modal-x" onClick={close}>✕</button>
+        <button className="modal-x" onClick={close}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
 
         <div className="modal-logo">Post a Free Ad</div>
         <p className="modal-sub">Reach millions of buyers across India — completely free!</p>
@@ -417,7 +418,7 @@ export default function PostAdModal() {
                   {i === 0 && (
                     <span style={{ position: 'absolute', bottom: 4, left: 4, background: '#1d3a6e', color: '#fff', fontSize: 8, fontWeight: 700, padding: '2px 5px', borderRadius: 4 }}>COVER</span>
                   )}
-                  <button type="button" onClick={() => removeImage(i)} style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', background: '#dc2626', color: '#fff', fontSize: 10, fontWeight: 700, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+                  <button type="button" onClick={() => removeImage(i)} style={{ position: 'absolute', top: -6, right: -6, width: 20, height: 20, borderRadius: '50%', background: '#dc2626', color: '#fff', fontSize: 10, fontWeight: 700, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
                 </div>
               ))}
               {previews.length < 10 && (

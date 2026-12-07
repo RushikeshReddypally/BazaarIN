@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
+import Fi from './icons/Fi'
 
 function timeAgo(dateStr) {
   const diff = (Date.now() - new Date(dateStr)) / 1000
@@ -84,7 +85,7 @@ export default function NotificationsModal() {
                 Mark all read
               </button>
             )}
-            <button className="modal-x" onClick={close} style={{ position: 'static', width: 30, height: 30 }}>✕</button>
+            <button className="modal-x" onClick={close} style={{ position: 'static', width: 30, height: 30 }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
           </div>
         </div>
 
@@ -92,7 +93,7 @@ export default function NotificationsModal() {
         <div style={{ minHeight: 200, maxHeight: 500, overflowY: 'auto' }}>
           {!user ? (
             <div style={{ textAlign: 'center', padding: '40px 24px' }}>
-              <div style={{ fontSize: 40, marginBottom: 12 }}>🔒</div>
+              <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-lock" style={{ color: '#9ca3af' }} /></div>
               <div style={{ color: '#6b7280', fontSize: 14, marginBottom: 16 }}>Sign in to see your notifications</div>
               <button
                 onClick={() => { close(); setLoginOpen(true) }}
@@ -109,7 +110,7 @@ export default function NotificationsModal() {
             </div>
           ) : threads.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 24px' }}>
-              <div style={{ fontSize: 44, marginBottom: 12 }}>🔔</div>
+              <div style={{ fontSize: 44, marginBottom: 12 }}><Fi icon="rr-bell" style={{ color: '#9ca3af' }} /></div>
               <div style={{ fontSize: 15, fontWeight: 700, color: '#1a1a2e', marginBottom: 6 }}>All caught up!</div>
               <div style={{ color: '#9ca3af', fontSize: 13 }}>No notifications yet. When buyers message you, they'll appear here.</div>
             </div>
@@ -138,7 +139,7 @@ export default function NotificationsModal() {
 
                   {/* Icon */}
                   <div style={{ width: 42, height: 42, borderRadius: '50%', background: t.is_read ? '#f3f4f6' : '#e8edf8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
-                    💬
+                    <Fi icon="rr-comment" style={{ color: '#1d3a6e' }} />
                   </div>
 
                   {/* Text */}

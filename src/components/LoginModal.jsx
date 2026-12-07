@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
+import Fi from './icons/Fi'
 
 const BTN = {
   width: '100%', padding: '13px 16px', borderRadius: 99,
@@ -18,7 +19,7 @@ export default function LoginModal() {
 
   function afterLogin() {
     close()
-    showToast('Welcome to BazaarTrade! 👋', '✓')
+    showToast('Welcome to BazaarTrade!', 'success')
     if (pendingAction) {
       setTimeout(() => { pendingAction(); setPendingAction(null) }, 300)
     }
@@ -31,7 +32,7 @@ export default function LoginModal() {
       provider: 'google',
       options: { redirectTo: window.location.origin },
     })
-    if (error) showToast('Google login failed. Try email instead.', '✕')
+    if (error) showToast('Google login failed. Try email instead.', 'error')
     setSubmitting(false)
   }
 
@@ -44,7 +45,7 @@ export default function LoginModal() {
       options: { emailRedirectTo: window.location.origin },
     })
     setSubmitting(false)
-    if (error) { showToast(error.message, '✕'); return }
+    if (error) { showToast(error.message, 'error'); return }
     setMode('email-sent')
   }
 
@@ -58,7 +59,7 @@ export default function LoginModal() {
     <div className={`overlay${loginOpen ? ' open' : ''}`} style={{ zIndex: 1350 }}
       onClick={e => e.target === e.currentTarget && close()}>
       <div className="modal">
-        <button className="modal-x" onClick={close}>✕</button>
+        <button className="modal-x" onClick={close}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
         <div className="modal-logo">BazaarTrade<span className="nav-logo-dot" />in</div>
 
         {/* ── Options ── */}
@@ -87,7 +88,7 @@ export default function LoginModal() {
 
             {/* Email */}
             <button onClick={() => setMode('email')} style={{ ...BTN, background: '#f9fafb' }}>
-              ✉️ Continue with Email
+              <Fi icon="rr-envelope" /> Continue with Email
             </button>
 
             <p style={{ fontSize: 11.5, color: '#9ca3af', textAlign: 'center', marginTop: 16, lineHeight: 1.6 }}>
@@ -119,7 +120,7 @@ export default function LoginModal() {
         {/* ── Email sent ── */}
         {mode === 'email-sent' && (
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
-            <div style={{ fontSize: 48, marginBottom: 16 }}>📬</div>
+            <div style={{ fontSize: 48, marginBottom: 16 }}><Fi icon="rr-envelope-dot" style={{ color: '#9ca3af' }} /></div>
             <div style={{ fontSize: 17, fontWeight: 800, color: '#1a1a2e', marginBottom: 8 }}>Check your inbox!</div>
             <p style={{ fontSize: 14, color: '#6b7280', lineHeight: 1.6, marginBottom: 24 }}>
               We sent a magic link to <strong>{email}</strong>.<br />

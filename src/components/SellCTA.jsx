@@ -1,10 +1,11 @@
 import { useApp } from '../context/AppContext'
 import PostIcon from './icons/PostIcon'
+import Fi from './icons/Fi'
 
 const steps = [
-  { icon: '📸', num: '01', label: 'Snap a Photo' },
-  { icon: '💰', num: '02', label: 'Set Your Price' },
-  { icon: '🤝', num: '03', label: 'Get Paid' },
+  { icon: 'rr-camera', num: '01', label: 'Snap a Photo' },
+  { icon: 'rr-indian-rupee-sign', num: '02', label: 'Set Your Price' },
+  { icon: 'rr-handshake', num: '03', label: 'Get Paid' },
 ]
 
 export default function SellCTA() {
@@ -39,7 +40,7 @@ export default function SellCTA() {
           <div className="sell-steps">
             {steps.map(s => (
               <div key={s.num} className="sell-step">
-                <div className="ss-icon">{s.icon}</div>
+                <div className="ss-icon"><Fi icon={s.icon} /></div>
                 <div className="ss-num">{s.num}</div>
                 <div className="ss-label">{s.label}</div>
               </div>

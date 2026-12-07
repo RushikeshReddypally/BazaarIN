@@ -630,7 +630,7 @@ h2.sell-h{
   border-right:1px solid rgba(255,255,255,.08);
 }
 .sell-step:last-child{border-right:none}
-.ss-icon{font-size:24px;margin-bottom:8px}
+.ss-icon{font-size:24px;margin-bottom:8px;color:var(--silk)}
 .ss-num{
   font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
   color:var(--silk);opacity:.6;margin-bottom:4px;
@@ -725,7 +725,7 @@ h2.sell-h{
   width:48px;height:48px;border-radius:var(--r-sm);
   background:linear-gradient(145deg,#ece4f0,#ddd4e8);
   display:flex;align-items:center;justify-content:center;
-  font-size:22px;flex-shrink:0;
+  font-size:22px;flex-shrink:0;color:var(--grape);
 }
 .cw-listing-title{font-size:13px;font-weight:700;color:var(--indigo)}
 .cw-listing-price{font-size:16px;font-weight:900;color:var(--indigo);letter-spacing:-.5px}
@@ -846,7 +846,7 @@ h2.sell-h{
   width:42px;height:42px;border-radius:var(--r-sm);
   background:var(--silk-xlight);
   display:flex;align-items:center;justify-content:center;
-  font-size:18px;flex-shrink:0;
+  font-size:18px;flex-shrink:0;color:var(--grape);
 }
 .cl-title{font-size:14px;font-weight:700;color:var(--indigo)}
 .cl-sub{font-size:12px;color:var(--lilac);margin-top:1px}

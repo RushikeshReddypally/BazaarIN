@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
 import BackArrowIcon from './icons/BackArrowIcon'
+import Fi from './icons/Fi'
 
 /* ── Enquiry panel: opened from listing detail for a specific listing ── */
 function EnquiryPane({ listing, user, onSent }) {
@@ -143,7 +144,7 @@ function InboxPane({ user }) {
 
   if (threads.length === 0) return (
     <div style={{ textAlign: 'center', padding: '40px 0' }}>
-      <div style={{ fontSize: 40, marginBottom: 12 }}>💬</div>
+      <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-comments" style={{ color: '#9ca3af' }} /></div>
       <div style={{ color: '#6b7280', fontSize: 14 }}>No messages yet. Enquire about a listing to start chatting.</div>
     </div>
   )
@@ -168,7 +169,7 @@ function InboxPane({ user }) {
           <div style={{
             width: 42, height: 42, borderRadius: '50%', background: '#e5e7eb',
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0,
-          }}>💬</div>
+          }}><Fi icon="rr-comment" style={{ color: '#6b7280' }} /></div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {t.listing_title || 'Listing'}
@@ -224,7 +225,7 @@ export function MessagesModal() {
 
         {user ? <InboxPane user={user} /> : (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🔒</div>
+            <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-lock" style={{ color: '#9ca3af' }} /></div>
             <div style={{ color: '#6b7280', fontSize: 14, marginBottom: 16 }}>Sign in to see your messages</div>
             <button onClick={() => { close(); setLoginOpen(true) }} style={{ padding: '10px 24px', borderRadius: 99, background: '#1d3a6e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
               Sign In
@@ -264,15 +265,15 @@ export function ChatModal() {
         {/* Header */}
         <div style={{ padding: '16px 18px', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: '#1a1a2e' }}>Chat with Seller</div>
-          <button onClick={close} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: '#9ca3af' }}>✕</button>
+          <button onClick={close} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: '#9ca3af' }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
         </div>
 
         {chatListing && (
           user ? (
-            <EnquiryPane listing={chatListing} user={user} onSent={() => showToast('Message sent!', '💬')} />
+            <EnquiryPane listing={chatListing} user={user} onSent={() => showToast('Message sent!', 'chat')} />
           ) : (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-              <div style={{ fontSize: 40 }}>🔒</div>
+              <div style={{ fontSize: 40 }}><Fi icon="rr-lock" style={{ color: '#9ca3af' }} /></div>
               <div style={{ color: '#6b7280', fontSize: 14 }}>Sign in to contact the seller</div>
               <button onClick={() => { close(); setLoginOpen(true) }} style={{ padding: '10px 24px', borderRadius: 99, background: '#1d3a6e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
                 Sign In

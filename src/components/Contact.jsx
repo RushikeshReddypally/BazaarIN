@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
 import SendIcon from './icons/SendIcon'
+import Fi from './icons/Fi'
 
 const contactCards = [
-  { icon: '💬', title: 'In-App Chat',    sub: 'Message sellers directly from any listing', href: '#listings' },
-  { icon: '📧', title: 'Email Support',  sub: 'support.bazaartrade@gmail.com',              href: 'mailto:support.bazaartrade@gmail.com' },
-  { icon: '🛡️', title: 'Safety Center', sub: 'Tips to trade safely across India',          href: '#' },
+  { icon: 'rr-comments', title: 'In-App Chat',    sub: 'Message sellers directly from any listing', href: '#listings' },
+  { icon: 'rr-envelope', title: 'Email Support',  sub: 'support.bazaartrade@gmail.com',              href: 'mailto:support.bazaartrade@gmail.com' },
+  { icon: 'rr-shield-check', title: 'Safety Center', sub: 'Tips to trade safely across India',          href: '#' },
 ]
 
 const emptyForm = { name: '', email: '', subject: '', message: '' }
@@ -31,10 +32,10 @@ export default function Contact() {
     })
     setSubmitting(false)
     if (error) {
-      showToast("Couldn't send your message — please try again", '✕')
+      showToast("Couldn't send your message — please try again", 'error')
       return
     }
-    showToast("Message sent! We'll reply within 24 hours.", '✉️')
+    showToast("Message sent! We'll reply within 24 hours.", 'mail')
     setForm(emptyForm)
   }
 
@@ -53,7 +54,7 @@ export default function Contact() {
             <div className="cl-cards">
               {contactCards.map(c => (
                 <a key={c.title} href={c.href} className="cl-card">
-                  <div className="cl-icon">{c.icon}</div>
+                  <div className="cl-icon"><Fi icon={c.icon} /></div>
                   <div>
                     <div className="cl-title">{c.title}</div>
                     <div className="cl-sub">{c.sub}</div>

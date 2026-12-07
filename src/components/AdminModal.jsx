@@ -5,6 +5,7 @@ import { formatPrice } from '../utils/format'
 import { categories } from '../data/categories.jsx'
 import BackArrowIcon from './icons/BackArrowIcon'
 import PencilIcon from './icons/PencilIcon'
+import Fi from './icons/Fi'
 
 /* ── SEO preview helper ───────────────────────────────── */
 const SITE_URL = 'https://www.bazaartrade.in'
@@ -16,13 +17,13 @@ export default function AdminModal() {
   if (!adminOpen || (!isAdminUser && !isSEOUser)) return null
 
   const allTabs = [
-    { id: 'dashboard', label: 'Dashboard', icon: '📊' },
-    { id: 'listings', label: 'Listings', icon: '📋' },
-    { id: 'verify', label: 'Verify', icon: '✅' },
-    { id: 'messages', label: 'Messages', icon: '📨' },
-    { id: 'blog', label: 'Blog', icon: '✍️' },
-    { id: 'seo', label: 'SEO', icon: '🔍' },
-    { id: 'sql', label: 'SQL Setup', icon: '⚙️' },
+    { id: 'dashboard', label: 'Dashboard', icon: 'rr-stats' },
+    { id: 'listings', label: 'Listings', icon: 'rr-clipboard-list' },
+    { id: 'verify', label: 'Verify', icon: 'rr-badge-check' },
+    { id: 'messages', label: 'Messages', icon: 'rr-envelope' },
+    { id: 'blog', label: 'Blog', icon: 'rr-blog-pencil' },
+    { id: 'seo', label: 'SEO', icon: 'rr-search' },
+    { id: 'sql', label: 'SQL Setup', icon: 'rr-database' },
   ]
   const visibleTabs = isAdminUser ? allTabs : allTabs.filter(t => t.id === 'seo')
 
@@ -65,7 +66,7 @@ export default function AdminModal() {
                 display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
               }}
             >
-              <span>{t.icon}</span> {t.label}
+              <Fi icon={t.icon} size={14} /> {t.label}
             </button>
           ))}
         </div>
@@ -117,9 +118,9 @@ function DashboardTab() {
     <div style={{ padding: 24 }}>
       {/* Stat cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 28 }}>
-        <StatCard icon="📦" label="Total Listings" value={stats.total.toLocaleString('en-IN')} color="#1d3a6e" />
-        <StatCard icon="👥" label="Unique Sellers" value={stats.sellers.toLocaleString('en-IN')} color="#059669" />
-        <StatCard icon="🏷️" label="Categories Active" value={Object.keys(stats.byCat).length} color="#7c3aed" />
+        <StatCard icon="rr-box" label="Total Listings" value={stats.total.toLocaleString('en-IN')} color="#1d3a6e" />
+        <StatCard icon="rr-users" label="Unique Sellers" value={stats.sellers.toLocaleString('en-IN')} color="#059669" />
+        <StatCard icon="rr-tags" label="Categories Active" value={Object.keys(stats.byCat).length} color="#7c3aed" />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
@@ -167,7 +168,7 @@ function DashboardTab() {
 function StatCard({ icon, label, value, color }) {
   return (
     <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 22px' }}>
-      <div style={{ fontSize: 24, marginBottom: 8 }}>{icon}</div>
+      <div style={{ fontSize: 24, marginBottom: 8, color }}><Fi icon={icon} /></div>
       <div style={{ fontSize: 26, fontWeight: 900, color }}>{value}</div>
       <div style={{ fontSize: 12.5, color: '#6b7280', marginTop: 2 }}>{label}</div>
     </div>
@@ -203,10 +204,10 @@ function ListingsTab() {
     setDeleting(id)
     const { error } = await supabase.from('listings').delete().eq('id', id)
     if (error) {
-      showToast('Delete failed — check admin RLS policy', '✕')
+      showToast('Delete failed — check admin RLS policy', 'error')
     } else {
       setListings(prev => prev.filter(l => l.id !== id))
-      showToast('Listing deleted', '✓')
+      showToast('Listing deleted', 'success')
     }
     setDeleting(null)
   }
@@ -312,7 +313,7 @@ function VerifyTab() {
       .from('profiles')
       .select('*')
       .order('verification_requested_at', { ascending: false })
-    if (error) showToast('Could not load profiles — run the SQL Setup step first', '✕')
+    if (error) showToast('Could not load profiles — run the SQL Setup step first', 'error')
     setProfiles(data || [])
     setLoading(false)
   }
@@ -328,15 +329,15 @@ function VerifyTab() {
     const { error } = await supabase.from('profiles')
       .update({ verified_until: verified_until.toISOString(), verification_requested_at: null })
       .eq('id', p.id)
-    if (error) showToast(error.message, '✕')
-    else { showToast(`${p.full_name || p.email} verified for 6 months`, '✓'); load() }
+    if (error) showToast(error.message, 'error')
+    else { showToast(`${p.full_name || p.email} verified for 6 months`, 'success'); load() }
     setBusy(null)
   }
 
   async function reject(p) {
     setBusy(p.id)
     const { error } = await supabase.from('profiles').update({ verification_requested_at: null }).eq('id', p.id)
-    if (error) showToast(error.message, '✕')
+    if (error) showToast(error.message, 'error')
     else { showToast('Request dismissed'); load() }
     setBusy(null)
   }
@@ -345,7 +346,7 @@ function VerifyTab() {
     if (!window.confirm(`Revoke ${p.full_name || p.email}'s verified badge?`)) return
     setBusy(p.id)
     const { error } = await supabase.from('profiles').update({ verified_until: null }).eq('id', p.id)
-    if (error) showToast(error.message, '✕')
+    if (error) showToast(error.message, 'error')
     else { showToast('Verification revoked'); load() }
     setBusy(null)
   }
@@ -418,7 +419,7 @@ function MessagesTab() {
       .from('contact_messages')
       .select('*')
       .order('created_at', { ascending: false })
-    if (error) showToast('Could not load messages — run the SQL Setup step first', '✕')
+    if (error) showToast('Could not load messages — run the SQL Setup step first', 'error')
     setMessages(data || [])
     setLoading(false)
   }
@@ -621,7 +622,7 @@ function SEOTab() {
           onClick={save}
           style={{ width: '100%', padding: '11px', borderRadius: 10, background: saved ? '#059669' : '#1d3a6e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 700 }}
         >
-          {saved ? '✓ Saved!' : 'Save & Apply'}
+          {saved ? <><Fi icon="rr-check" /> Saved!</> : 'Save & Apply'}
         </button>
       </div>
 
@@ -675,7 +676,7 @@ function SEOTab() {
             { label: 'Dynamic listing meta', ok: true },
           ].map(({ label, ok }) => (
             <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, fontSize: 12 }}>
-              <span style={{ color: ok ? '#059669' : '#e8473f', fontSize: 14 }}>{ok ? '✓' : '✕'}</span>
+              <span style={{ color: ok ? '#059669' : '#e8473f', fontSize: 14 }}><Fi icon={ok ? 'rr-check' : 'rr-cross-small'} /></span>
               <span style={{ color: ok ? '#374151' : '#9ca3af' }}>{label}</span>
             </div>
           ))}
@@ -945,15 +946,15 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
         <strong>Important:</strong> Run these SQL statements in your <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" style={{ color: '#1d3a6e' }}>Supabase SQL Editor</a> to enable admin operations. Without them, admin delete will be blocked by RLS.
       </div>
 
-      {Object.entries({ lockdownProfiles: '🔒 URGENT: Lock Down Profiles Table', adminDelete: 'Admin Delete Policy', adminUpdate: 'Admin Update Policy', extrasColumn: 'Add Extras Column', verifiedProfiles: 'Seller Verification (profiles table)', profileExtraFields: 'Profile Extra Fields (DOB, Nationality, Gender)', addressesTable: 'Saved Addresses Table', verificationDocs: 'Verification Docs (Aadhaar + Selfie)', messagesDeleteOwn: 'Messages Delete Policy (for account deletion)', contactMessages: '📨 Contact Us Messages Table' }).map(([key, label]) => (
+      {Object.entries({ lockdownProfiles: 'URGENT: Lock Down Profiles Table', adminDelete: 'Admin Delete Policy', adminUpdate: 'Admin Update Policy', extrasColumn: 'Add Extras Column', verifiedProfiles: 'Seller Verification (profiles table)', profileExtraFields: 'Profile Extra Fields (DOB, Nationality, Gender)', addressesTable: 'Saved Addresses Table', verificationDocs: 'Verification Docs (Aadhaar + Selfie)', messagesDeleteOwn: 'Messages Delete Policy (for account deletion)', contactMessages: 'Contact Us Messages Table' }).map(([key, label]) => (
         <div key={key} style={{ marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <h4 style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', margin: 0 }}>{label}</h4>
+            <h4 style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>{key === 'lockdownProfiles' && <Fi icon="rr-lock" />}{key === 'contactMessages' && <Fi icon="rr-envelope" />}{label}</h4>
             <button
               onClick={() => copy(key, sql[key])}
               style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid #e5e7eb', background: copied === key ? '#d1fae5' : '#fff', color: copied === key ? '#059669' : '#374151', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
             >
-              {copied === key ? '✓ Copied!' : 'Copy SQL'}
+              {copied === key ? <><Fi icon="rr-check" /> Copied!</> : 'Copy SQL'}
             </button>
           </div>
           <pre style={{ background: '#1e293b', color: '#e2e8f0', borderRadius: 10, padding: '14px 16px', fontSize: 12, lineHeight: 1.6, overflowX: 'auto', margin: 0, fontFamily: 'monospace' }}>
@@ -1152,7 +1153,7 @@ function BlogTab() {
 
       {loading ? <Loader /> : posts.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px 0', color: '#9ca3af' }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>✍️</div>
+          <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-blog-pencil" style={{ color: '#9ca3af' }} /></div>
           <div style={{ fontSize: 14 }}>No posts yet. Create your first blog post!</div>
         </div>
       ) : (

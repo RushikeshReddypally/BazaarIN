@@ -21,7 +21,7 @@ export default function ListingCard({ listing }) {
     e.stopPropagation()
     if (!user) { setLoginOpen(true); return }
     const nowSaved = await toggle()
-    showToast(nowSaved ? 'Saved to wishlist!' : 'Removed from wishlist', nowSaved ? '❤️' : '🤍')
+    showToast(nowSaved ? 'Saved to wishlist!' : 'Removed from wishlist', nowSaved ? 'saved' : 'unsaved')
   }
 
   return (

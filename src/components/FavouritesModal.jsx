@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
 import { formatPriceFull } from '../utils/format'
 import BackArrowIcon from './icons/BackArrowIcon'
+import Fi from './icons/Fi'
 
 export default function FavouritesModal() {
   const { favouritesOpen, setFavouritesOpen, user, setLoginOpen, setActiveListing, showToast } = useApp()
@@ -31,7 +32,7 @@ export default function FavouritesModal() {
       .eq('listing_id', listingId)
     if (!error) {
       setItems(prev => prev.filter(l => l.id !== listingId))
-      showToast('Removed from wishlist', '🗑️')
+      showToast('Removed from wishlist', 'delete')
     }
   }
 
@@ -65,7 +66,7 @@ export default function FavouritesModal() {
 
         {!user ? (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🔒</div>
+            <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-lock" style={{ color: '#9ca3af' }} /></div>
             <div style={{ color: '#6b7280', fontSize: 14, marginBottom: 16 }}>Sign in to view your saved items</div>
             <button onClick={() => { close(); setLoginOpen(true) }} style={{ padding: '10px 24px', borderRadius: 99, background: '#1d3a6e', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 14, fontWeight: 600 }}>
               Sign In
@@ -75,7 +76,7 @@ export default function FavouritesModal() {
           <div style={{ textAlign: 'center', padding: '40px 0', color: '#9ca3af' }}>Loading…</div>
         ) : items.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px 0' }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🤍</div>
+            <div style={{ fontSize: 40, marginBottom: 12 }}><Fi icon="rr-heart" style={{ color: '#9ca3af' }} /></div>
             <div style={{ color: '#6b7280', fontSize: 14 }}>No saved items yet. Tap the heart on any listing!</div>
           </div>
         ) : (
@@ -110,7 +111,7 @@ export default function FavouritesModal() {
                   <div style={{ fontSize: 16, fontWeight: 900, color: '#1d3a6e', marginTop: 2 }}>
                     {formatPriceFull(listing.price)}
                   </div>
-                  <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}>📍 {listing.location}</div>
+                  <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}><Fi icon="rr-marker" /> {listing.location}</div>
                 </div>
 
                 <button
@@ -122,7 +123,7 @@ export default function FavouritesModal() {
                     cursor: 'pointer', fontSize: 16,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
-                >🗑️</button>
+                ><Fi icon="rr-trash" /></button>
               </div>
             ))}
           </div>

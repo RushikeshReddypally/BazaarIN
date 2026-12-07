@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext'
 import { useVerification } from '../hooks/useVerification'
 import VerificationRequestModal from './VerificationRequestModal'
 import VerifiedBadgeIcon from './icons/VerifiedBadgeIcon'
+import Fi from './icons/Fi'
 
 function getName(user) {
   return user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Anonymous'
@@ -16,7 +17,7 @@ export default function VerifiedBanner() {
   function handleClick() {
     if (!user) { setLoginOpen(true); return }
     if (isVerified) {
-      showToast(`You're verified until ${new Date(profile.verified_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`, '✓')
+      showToast(`You're verified until ${new Date(profile.verified_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`, 'success')
       return
     }
     if (isPending) {
@@ -28,11 +29,11 @@ export default function VerifiedBanner() {
 
   async function handleSubmitDocs(docs) {
     const { error } = await requestVerification({ full_name: profile?.full_name || getName(user), ...docs })
-    if (error) { showToast("Couldn't send request — try again later", '✕'); throw error }
-    showToast('Request sent! Our team will review it shortly.', '✓')
+    if (error) { showToast("Couldn't send request — try again later", 'error'); throw error }
+    showToast('Request sent! Our team will review it shortly.', 'success')
   }
 
-  const buttonLabel = isVerified ? 'Verified ✓' : isPending ? 'Pending review' : 'Get Started'
+  const buttonLabel = isVerified ? 'Verified' : isPending ? 'Pending review' : 'Get Started'
 
   return (
     <div className="vb">
@@ -63,7 +64,7 @@ export default function VerifiedBanner() {
           opacity: isPending ? 0.7 : 1,
         }}
       >
-        {buttonLabel}
+        {buttonLabel}{isVerified && <Fi icon="rr-check" size={12} style={{ marginLeft: 5, verticalAlign: '-0.1em' }} />}
       </button>
 
       {modalOpen && (

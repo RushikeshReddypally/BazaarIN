@@ -55,7 +55,7 @@ export function AppProvider({ children }) {
   const [activeListing, setActiveListingRaw] = useState(null)
   const [chatListing, setChatListing] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
-  const [toast, setToast] = useState({ show: false, msg: '', icon: '✓' })
+  const [toast, setToast] = useState({ show: false, msg: '', icon: 'success' })
   const [activeCategory, setActiveCategory] = useState(getInitCat)
   const [activeLocationRaw, setActiveLocationRaw] = useState(getInitLoc)
   const [welcomeOpen, setWelcomeOpen] = useState(
@@ -149,7 +149,7 @@ export function AppProvider({ children }) {
           localStorage.setItem(key, '1')
           const name = session.user.user_metadata?.full_name || session.user.user_metadata?.name || ''
           setTimeout(() => {
-            setToast({ show: true, msg: `Welcome to BazaarTrade${name ? ', ' + name.split(' ')[0] : ''}!`, icon: '✓' })
+            setToast({ show: true, msg: `Welcome to BazaarTrade${name ? ', ' + name.split(' ')[0] : ''}!`, icon: 'success' })
             setTimeout(() => setToast(t => ({ ...t, show: false })), 3500)
           }, 500)
         }
@@ -237,7 +237,7 @@ export function AppProvider({ children }) {
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_phone=eq.${user.phone}` },
         payload => {
           setUnreadCount(n => n + 1)
-          setToast({ show: true, msg: `New message about "${payload.new.listing_title || 'a listing'}"`, icon: '💬' })
+          setToast({ show: true, msg: `New message about "${payload.new.listing_title || 'a listing'}"`, icon: 'chat' })
           setTimeout(() => setToast(t => ({ ...t, show: false })), 4000)
         }
       )
@@ -321,14 +321,14 @@ export function AppProvider({ children }) {
 
   const bumpListings = useCallback(() => setListingsKey(k => k + 1), [])
 
-  const showToast = useCallback((msg, icon = '✓') => {
+  const showToast = useCallback((msg, icon = 'success') => {
     setToast({ show: true, msg, icon })
     setTimeout(() => setToast(t => ({ ...t, show: false })), 3000)
   }, [])
 
   const logout = useCallback(async () => {
     await supabase.auth.signOut()
-    showToast('Signed out successfully', '👋')
+    showToast('Signed out successfully', 'bye')
   }, [showToast])
 
   const clearUnread = useCallback(() => {
