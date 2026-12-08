@@ -23,6 +23,7 @@
 .fi-rr-clock::before{content:"\f45a"}
 .fi-rr-comment::before{content:"\f4b8"}
 .fi-rr-comment-alt::before{content:"\f4a1"}
+.fi-rr-comment-medical::before{content:"\f4ad"}
 .fi-rr-comments::before{content:"\f4bc"}
 .fi-rr-couch::before{content:"\f4e2"}
 .fi-rr-cross::before{content:"\f4f7"}
@@ -59,7 +60,6 @@
 .fi-rr-pencil::before{content:"\fa29"}
 .fi-rr-picture::before{content:"\fa78"}
 .fi-rr-rectangle-list::before{content:"\fb1f"}
-.fi-rr-refresh::before{content:"\fb34"}
 .fi-rr-search::before{content:"\fbba"}
 .fi-rr-shield::before{content:"\fbe8"}
 .fi-rr-shield-check::before{content:"\fbdb"}

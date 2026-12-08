@@ -126,7 +126,11 @@ export default function SupportBot() {
               <div className="sb-title">BazaarTrade Assistant</div>
               <div className="sb-sub">AI help · can make mistakes</div>
             </div>
-            <button className="sb-icon-btn" onClick={reset} title="New chat" aria-label="New chat"><Fi icon="rr-refresh" size={15} /></button>
+            {chat.length > 1 && (
+              <button className="sb-new-chat" onClick={reset} disabled={busy} title="Start a new chat">
+                <Fi icon="rr-comment-medical" size={13} /> New chat
+              </button>
+            )}
             <button className="sb-icon-btn" onClick={() => setOpen(false)} title="Close" aria-label="Close"><Fi icon="rr-cross" size={13} /></button>
           </div>
 
