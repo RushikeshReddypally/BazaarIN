@@ -1319,6 +1319,7 @@ footer{
   background:var(--indigo);color:var(--white);display:flex;align-items:center;justify-content:center;
 }
 .sb-send:disabled{opacity:.4;cursor:default}
+.sb-privacy{display:flex;align-items:center;gap:5px;padding:0 14px 10px;background:var(--white);font-size:11px;color:var(--ink-strong)}
 @media (max-width:640px){
   .sb-launch{bottom:16px;right:16px;padding:12px}
   .sb-launch-label{display:none}

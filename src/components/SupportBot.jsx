@@ -184,6 +184,9 @@ export default function SupportBot() {
               <Fi icon="rr-paper-plane" size={16} />
             </button>
           </form>
+          <div className="sb-privacy">
+            <Fi icon="rr-shield-check" size={11} /> Don't share phone numbers, OTPs, Aadhaar or bank details here.
+          </div>
         </div>
       )}
     </>
