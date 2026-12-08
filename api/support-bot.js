@@ -28,7 +28,10 @@ import { z } from 'zod'
 import { CONTENT } from '../src/data/contentPages.js'
 
 const CLAUDE_MODEL = 'claude-haiku-5-5'
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+// Free-tier Gemini models. "minimal" thinking keeps Flash-Lite quick; the
+// backup (used when the main one is overloaded) takes "low".
+const GEMINI_MODEL = { id: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', thinking: 'MINIMAL' }
+const GEMINI_BACKUP = { id: 'gemini-3.6-flash', thinking: 'LOW' }
 const MAX_TURNS = 12          // messages of history sent to the model
 const MAX_CHARS = 800         // per message
 const MAX_TOOL_ROUNDS = 4
@@ -85,7 +88,7 @@ How to answer:
 - Be short and friendly: 1 to 4 sentences, or a few numbered steps for how-to questions. Plain text, no markdown headings, no emoji.
 - Reply in the language the user writes in (English, Hindi, Telugu, Hinglish and so on).
 - Only describe features listed below. If you do not know, say so and point to support.bazaartrade@gmail.com. Never invent features, prices, policies or timelines.
-- When a screen would help, call show_buttons so the user can open it in one tap. Offer at most 3 buttons.
+- Whenever your answer mentions a screen or page (Post Ad, My Ads, Messages, Profile, Sign in, Safety Tips, Report a Problem and so on), also call show_buttons in the same turn so the user can open it in one tap. Do this for almost every how-to and safety answer. Offer at most 3 buttons, and do not mention the buttons in your text.
 - When someone wants to find or buy something, call search_listings and mention what you found in a sentence; the listings appear as cards under your reply. If nothing matches, say so and suggest widening the search or browsing the category.
 - You cannot see anyone's account, messages, ads or payments, and you cannot change anything. For account-specific problems, open the right screen or point to support.
 - Safety comes first. If someone describes advance payment requests, OTP or bank detail requests, shipping before payment, or other red flags, warn them clearly and show the Safety Tips or Report a Problem page.
@@ -225,29 +228,53 @@ const GEMINI_DECLARATIONS = Object.entries(TOOLS).map(([name, t]) => {
 })
 
 async function askGemini(messages, out) {
+  const deadline = Date.now() + 25_000
   const contents = messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }))
+  let model = GEMINI_MODEL
+  let textOnly = false
+  const said = []
+  const send = (m, lastRound) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m.id)}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents,
+      tools: [{ functionDeclarations: GEMINI_DECLARATIONS }],
+      // On the last round, ask for a plain answer so the loop always ends.
+      toolConfig: { functionCallingConfig: { mode: lastRound ? 'NONE' : 'AUTO' } },
+      generationConfig: { maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: m.thinking } },
+    }),
+    // Each call gets what is left of a 25 s budget (Vercel allows 30 s), at most 12 s.
+    signal: AbortSignal.timeout(Math.max(1000, Math.min(12_000, deadline - Date.now()))),
+  })
   for (let round = 1; round <= MAX_TOOL_ROUNDS; round++) {
-    const lastRound = round === MAX_TOOL_ROUNDS
+    // Tools are turned off on the last round, or after a turn that came back empty.
+    const lastRound = round === MAX_TOOL_ROUNDS || textOnly
     let res
     try {
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents,
-          tools: [{ functionDeclarations: GEMINI_DECLARATIONS }],
-          // On the last round, ask for a plain answer so the loop always ends.
-          toolConfig: { functionCallingConfig: { mode: lastRound ? 'NONE' : 'AUTO' } },
-          generationConfig: { maxOutputTokens: 1024, thinkingConfig: { thinkingLevel: 'MINIMAL' } },
-        }),
-        signal: AbortSignal.timeout(25_000),
-      })
+      res = await send(model, lastRound)
+      // The free tier is sometimes overloaded (503). Retry once; on the first
+      // round, when no model turn is in the history yet, switch to the backup model.
+      if (res.status === 503 || res.status === 500) {
+        console.error('support-bot gemini', res.status, model.id, 'retrying')
+        await new Promise(r => setTimeout(r, 700))
+        if (round === 1 && GEMINI_BACKUP.id !== model.id) model = GEMINI_BACKUP
+        res = await send(model, lastRound)
+      }
     } catch (err) {
       console.error('support-bot gemini network', err.message)
-      return { status: 502, error: 'The assistant is not available right now.' }
+      if (said.length) return { text: said.join('\n\n') } // keep an answer already written
+      return { status: 503, error: 'The free AI assistant is busy right now. Please try again in a minute.' }
     }
     const body = await res.json().catch(() => ({}))
+    if (!res.ok && said.length) { // a later round failed; the answer is already written
+      console.error('support-bot gemini', res.status, body.error?.message)
+      return { text: said.join('\n\n') }
+    }
+    if (res.status === 503) {
+      console.error('support-bot gemini 503', body.error?.message)
+      return { status: 503, error: 'The free AI assistant is busy right now. Please try again in a minute.' }
+    }
     if (res.status === 429) {
       console.error('support-bot gemini 429', body.error?.message)
       return { status: 429, error: 'The free AI assistant has reached its limit for now. Please try again later, or email support.bazaartrade@gmail.com.' }
@@ -260,9 +287,15 @@ async function askGemini(messages, out) {
     const cand = body.candidates?.[0]
     const parts = cand?.content?.parts || []
     const calls = parts.filter(p => p.functionCall)
+    // Gemini often writes its answer in the same turn as a tool call and then
+    // sends an empty turn, so keep the text from every turn.
+    const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join('').trim()
+    if (text) said.push(text)
     if (!calls.length) {
-      if (['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'].includes(cand?.finishReason)) return { refused: true }
-      return { text: parts.filter(p => p.text && !p.thought).map(p => p.text).join('') }
+      if (!said.length && ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'].includes(cand?.finishReason)) return { refused: true }
+      // Nothing written at all yet: ask once more, for words only.
+      if (!said.length && !lastRound) { textOnly = true; continue }
+      return { text: said.join('\n\n') }
     }
     contents.push(cand.content) // unchanged, keeps thought signatures in place
     const results = []
@@ -277,7 +310,34 @@ async function askGemini(messages, out) {
     }
     contents.push({ role: 'user', parts: results })
   }
-  return { text: '' }
+  return { text: said.join('\n\n') }
+}
+
+// When the model offers no buttons itself (smaller models often skip the
+// tool), add them from the screens the answer mentions.
+const BUTTON_HINTS = [
+  [/post (an |your |a free )?ad|post ad/i, { action: 'post_ad', label: 'Post an ad' }],
+  [/my ads/i, { action: 'my_ads', label: 'Open My Ads' }],
+  [/verified|verification|aadhaar/i, { action: 'profile', label: 'Get verified' }],
+  [/messages|chat with (the )?seller/i, { action: 'messages', label: 'Open Messages' }],
+  [/favourite|wishlist/i, { action: 'favourites', label: 'My Favourites' }],
+  [/address/i, { action: 'profile_addresses', label: 'My Addresses' }],
+  [/sign out|delete (your |my )?account/i, { action: 'profile_security', label: 'Account security' }],
+  [/profile/i, { action: 'profile', label: 'Open Profile' }],
+  [/advance|scam|fraud|never pay|public place|safety|otp/i, { action: 'open_page', label: 'Safety tips', page: 'Safety Tips' }],
+  [/report/i, { action: 'open_page', label: 'Report a problem', page: 'Report a Problem' }],
+  [/sign in|log in|login/i, { action: 'sign_in', label: 'Sign in' }],
+]
+function inferButtons(text, signedIn) {
+  const picked = []
+  for (const [re, b] of BUTTON_HINTS) {
+    if (picked.length >= 3) break
+    if (b.action === 'sign_in' && signedIn) continue
+    if (picked.some(p => p.action === b.action && p.page === b.page)) continue
+    if (b.action === 'profile' && picked.some(p => p.action === 'profile')) continue
+    if (re.test(text)) picked.push(b)
+  }
+  return picked
 }
 
 // ── Handler ─────────────────────────────────────────────────────────────────
@@ -318,9 +378,10 @@ export async function POST(request) {
   if (result.refused) {
     return json(200, { reply: "Sorry, I can't help with that. For anything about buying or selling on BazaarTrade, just ask.", buttons: [], listings: [], provider: which })
   }
+  const reply = result.text.trim() || (out.listings.size ? 'Here is what I found.' : 'Sorry, I could not answer that. Try asking another way, or email support.bazaartrade@gmail.com.')
   return json(200, {
-    reply: result.text.trim() || (out.listings.size ? 'Here is what I found.' : 'Sorry, I could not answer that. Try asking another way, or email support.bazaartrade@gmail.com.'),
-    buttons: out.buttons,
+    reply,
+    buttons: out.buttons.length || out.listings.size ? out.buttons : inferButtons(reply, !!ctx.signedIn),
     listings: [...out.listings.values()].slice(0, 6),
     provider: which,
   })
