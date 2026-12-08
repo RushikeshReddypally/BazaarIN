@@ -386,3 +386,10 @@ export async function POST(request) {
     provider: which,
   })
 }
+
+// GET /api/support-bot — lets the page hide the Help button until a key is set.
+export async function GET() {
+  return new Response(JSON.stringify({ available: !!provider() }), {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' },
+  })
+}

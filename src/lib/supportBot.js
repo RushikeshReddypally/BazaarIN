@@ -18,3 +18,14 @@ export async function askSupportBot(messages, context) {
   if (!res.ok) throw new Error(body.error || 'The assistant is not available right now.')
   return body
 }
+
+// True when the server has an AI key configured, so the chat can be shown.
+export async function supportBotAvailable() {
+  try {
+    const res = await fetch('/api/support-bot')
+    if (!res.ok) return false
+    return (await res.json()).available === true
+  } catch {
+    return false
+  }
+}

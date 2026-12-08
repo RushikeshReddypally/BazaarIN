@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../context/AppContext'
-import { askSupportBot } from '../lib/supportBot'
+import { askSupportBot, supportBotAvailable } from '../lib/supportBot'
 import { formatPrice } from '../utils/format'
 import Fi from './icons/Fi'
 
@@ -34,9 +34,13 @@ export default function SupportBot() {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmEnd, setConfirmEnd] = useState(false)
+  const [available, setAvailable] = useState(false)
   const chatId = useRef(0)
   const endRef = useRef(null)
   const inputRef = useRef(null)
+
+  // Show the Help button only when the server has an AI key configured.
+  useEffect(() => { supportBotAvailable().then(setAvailable) }, [])
 
   useEffect(() => {
     try { sessionStorage.setItem(STORE_KEY, JSON.stringify(chat.slice(-30))) } catch { /* ignore */ }
@@ -120,6 +124,8 @@ export default function SupportBot() {
 
   const hasChat = chat.length > 1
   const showStarters = !hasChat && !busy
+
+  if (!available) return null
 
   return (
     <>
