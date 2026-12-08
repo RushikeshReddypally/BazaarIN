@@ -121,10 +121,10 @@ export default function SupportBot() {
       {open && (
         <div className="sb-panel" role="dialog" aria-label="BazaarTrade Assistant">
           <div className="sb-head">
-            <div className="sb-avatar"><Fi icon="rr-user-headset" size={18} /></div>
+            <div className="sb-avatar"><Fi icon="rr-headset" size={17} /></div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="sb-title">BazaarTrade Assistant</div>
-              <div className="sb-sub">AI help · can make mistakes</div>
+              <div className="sb-title">BazaarTrade Help</div>
+              <div className="sb-sub">AI assistant · may make mistakes</div>
             </div>
             {chat.length > 1 && (
               <button className="sb-new-chat" onClick={reset} disabled={busy} title="Start a new chat">
@@ -189,7 +189,7 @@ export default function SupportBot() {
             </button>
           </form>
           <div className="sb-privacy">
-            <Fi icon="rr-shield-check" size={11} /> Don't share phone numbers, OTPs, Aadhaar or bank details here.
+            <Fi icon="rr-shield-check" size={11} /> Never share OTPs, Aadhaar or bank details here.
           </div>
         </div>
       )}

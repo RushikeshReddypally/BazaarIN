@@ -74,7 +74,6 @@
 .fi-rr-triangle-warning::before{content:"\fe33"}
 .fi-rr-upload::before{content:"\fe75"}
 .fi-rr-user::before{content:"\fea0"}
-.fi-rr-user-headset::before{content:"\fe84"}
 .fi-rr-users::before{content:"\fea6"}
 .fi-rr-wrench-alt::before{content:"\ff24"}
 @font-face{font-family:fi-sr;src:url(./fi-sr.woff2) format("woff2");font-display:block}
