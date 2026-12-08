@@ -33,6 +33,8 @@ export default function SupportBot() {
   const [chat, setChat] = useState(loadChat)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmEnd, setConfirmEnd] = useState(false)
+  const chatId = useRef(0)
   const endRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -50,6 +52,7 @@ export default function SupportBot() {
     const q = text.trim()
     if (!q || busy) return
     const next = [...chat, { role: 'user', content: q }]
+    const id = chatId.current
     setChat(next)
     setInput('')
     setBusy(true)
@@ -59,11 +62,13 @@ export default function SupportBot() {
       const res = await askSupportBot(history, {
         signedIn: !!user, city: activeLocation, category: activeCategory,
       })
+      if (id !== chatId.current) return // chat was ended meanwhile
       setChat(c => [...c, { role: 'assistant', content: res.reply, buttons: res.buttons, listings: res.listings }])
     } catch (err) {
+      if (id !== chatId.current) return
       setChat(c => [...c, { role: 'assistant', content: err.message, error: true }])
     } finally {
-      setBusy(false)
+      if (id === chatId.current) setBusy(false)
     }
   }
 
@@ -102,12 +107,19 @@ export default function SupportBot() {
     app.setActiveListing({ id: l.id, title: l.title, category: l.category, location: l.location, price: l.price, images: l.image ? [l.image] : [] })
   }
 
-  function reset() {
+  // Ending clears the chat and closes the window; a reply still on its way
+  // is dropped (see chatId in send).
+  function endChat() {
+    chatId.current++
     setChat([GREETING])
     setInput('')
+    setBusy(false)
+    setConfirmEnd(false)
+    setOpen(false)
   }
 
-  const showStarters = chat.length === 1 && !busy
+  const hasChat = chat.length > 1
+  const showStarters = !hasChat && !busy
 
   return (
     <>
@@ -115,6 +127,7 @@ export default function SupportBot() {
         <button className="sb-launch" onClick={() => setOpen(true)} aria-label="Open help chat">
           <Fi icon="rr-headset" size={22} />
           <span className="sb-launch-label">Help</span>
+          {hasChat && <span className="sb-launch-dot" title="Chat in progress" />}
         </button>
       )}
 
@@ -126,13 +139,27 @@ export default function SupportBot() {
               <div className="sb-title">BazaarTrade Help</div>
               <div className="sb-sub">AI assistant · may make mistakes</div>
             </div>
-            {chat.length > 1 && (
-              <button className="sb-new-chat" onClick={reset} disabled={busy} title="Start a new chat">
-                <Fi icon="rr-comment-medical" size={13} /> New chat
-              </button>
-            )}
-            <button className="sb-icon-btn" onClick={() => setOpen(false)} title="Close" aria-label="Close"><Fi icon="rr-cross" size={13} /></button>
+            <button className="sb-icon-btn" onClick={() => setOpen(false)} title="Minimise (keeps your chat)" aria-label="Minimise">
+              <Fi icon="rr-minus" size={13} />
+            </button>
+            <button className="sb-icon-btn" onClick={() => (hasChat ? setConfirmEnd(true) : setOpen(false))} title="End chat" aria-label="End chat">
+              <Fi icon="rr-cross" size={12} />
+            </button>
           </div>
+
+          {confirmEnd && (
+            <div className="sb-confirm" role="alertdialog" aria-labelledby="sb-confirm-title" onKeyDown={e => e.key === "Escape" && setConfirmEnd(false)}>
+              <div className="sb-confirm-card">
+                <div className="sb-confirm-icon"><Fi icon="rr-comment-xmark" size={20} /></div>
+                <div id="sb-confirm-title" className="sb-confirm-title">End this chat?</div>
+                <p className="sb-confirm-text">Your conversation will be cleared. To keep it, use <Fi icon="rr-minus" size={10} /> to minimise instead.</p>
+                <div className="sb-confirm-btns">
+                  <button className="sb-btn-ghost" onClick={() => setConfirmEnd(false)} autoFocus>Keep chatting</button>
+                  <button className="sb-btn-danger" onClick={endChat}>End chat</button>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="sb-body">
             {chat.map((m, i) => (

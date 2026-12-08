@@ -15,6 +15,7 @@
 // Icons by Flaticon (https://www.flaticon.com/uicons) — free use requires the
 // credit link rendered in the site footer.
 
+import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import { join, extname, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -77,7 +78,9 @@ for (const [style, { css: cssFile, family }] of Object.entries(STYLES)) {
   await writeFile(join(outDir, `${family}.woff2`), font)
   total += font.length
 
-  css += `@font-face{font-family:${family};src:url(./${family}.woff2) format("woff2");font-display:block}\n`
+  // Version tag from the font bytes, so browsers fetch the new file after a rebuild.
+  const v = createHash('sha1').update(font).digest('hex').slice(0, 8)
+  css += `@font-face{font-family:${family};src:url(./${family}.woff2?v=${v}) format("woff2");font-display:block}\n`
   css += `[class*=" fi-${style}-"]::before,[class^="fi-${style}-"]::before{font-family:${family}!important}\n`
   for (const g of glyphs) css += `.fi-${style}-${g.name}::before{content:"\\${g.code}"}\n`
   console.log(`${family}: ${glyphs.length} icons, ${(font.length / 1024).toFixed(1)} KB`)
