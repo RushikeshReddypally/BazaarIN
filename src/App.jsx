@@ -30,6 +30,7 @@ const ListingDetailModal = lazy(() => import('./components/ListingDetailModal'))
 const AdminModal = lazy(() => import('./components/AdminModal'))
 const ContentPage = lazy(() => import('./components/ContentPage'))
 import Toast from './components/Toast'
+import SupportBot from './components/SupportBot'
 
 const CATEGORY_SEO = {
   vehicles:    { title: 'Buy & Sell Cars in India',         description: 'Find used and new cars, SUVs, trucks and vehicles for sale across India. Post your car ad free on BazaarTrade.' },
@@ -121,6 +122,7 @@ function AppInner() {
         <AdminModal />
         <ContentPage />
       </Suspense>
+      <SupportBot />
       <Toast />
     </>
   )
