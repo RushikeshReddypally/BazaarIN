@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { categories } from '../data/categories.jsx'
 import { supabase } from '../lib/supabase'
+import { checkListing, STATUS_MESSAGE } from '../lib/moderation'
 import { states } from '../data/locations'
 import UploadIcon from './icons/UploadIcon'
 import PostIcon from './icons/PostIcon'
@@ -349,17 +350,28 @@ export default function PostAdModal() {
     }).select().single()
 
     if (insertErr) {
-      showToast(insertErr.message || 'Failed to post ad. Try again.', 'error')
+      // 42501: a row-security rule refused it (blocked account). P0001: a
+      // database rule such as the daily limit, whose message is written for sellers.
+      const msg = insertErr.code === '42501' ? 'This account cannot post ads.'
+        : insertErr.code === 'P0001' ? insertErr.message
+        : insertErr.message || 'Failed to post ad. Try again.'
+      showToast(msg, 'error')
       setSubmitting(false)
       return
     }
 
+    // The database checks the text as the ad is saved (supabase/moderation.sql).
+    let status = inserted.moderation_status || 'approved'
     let photosFailed = false
-    if (images.length > 0) {
+    if (images.length > 0 && status !== 'blocked') {
       const imageUrls = await uploadImages(inserted.id)
       if (imageUrls.length > 0) {
-        const { error: imgErr } = await supabase.from('listings').update({ images: imageUrls }).eq('id', inserted.id)
+        const { data: withPhotos, error: imgErr } = await supabase.from('listings')
+          .update({ images: imageUrls }).eq('id', inserted.id).select('*').single()
         if (imgErr) photosFailed = true
+        else status = withPhotos?.moderation_status || status
+        // New photos are hidden until the AI has looked at them.
+        if (status === 'checking') status = await checkListing(inserted.id)
       } else {
         photosFailed = true
       }
@@ -372,7 +384,8 @@ export default function PostAdModal() {
     setImages([])
     setPreviews([])
     bumpListings()
-    showToast(photosFailed ? 'Ad posted! Photos failed — check storage settings.' : 'Ad posted successfully!', photosFailed ? 'warning' : 'success')
+    if (photosFailed && status !== 'blocked') showToast('Ad posted! Photos failed — check storage settings.', 'warning')
+    else showToast(...(STATUS_MESSAGE[status] || STATUS_MESSAGE.approved))
   }
 
   function close() {

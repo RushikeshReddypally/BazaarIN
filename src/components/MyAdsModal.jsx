@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
+import { checkListing, STATUS_LABEL } from '../lib/moderation'
 import { formatPriceFull } from '../utils/format'
 import { states } from '../data/locations'
 import ClockIcon from './icons/ClockIcon'
@@ -121,17 +122,20 @@ function EditPanel({ ad, onSave, onCancel }) {
       setUploadProgress(Math.round(((i + 1) / images.length) * 100))
     }
 
-    const { error } = await supabase.from('listings').update({
+    const { data: saved, error } = await supabase.from('listings').update({
       title: form.title,
       price: Number(form.price),
       original_price: form.original_price ? Number(form.original_price) : null,
       location: form.location,
       description: form.description,
       images: imageUrls,
-    }).eq('id', ad.id)
+    }).eq('id', ad.id).select('*').single()
 
+    // The database re-checks edited text; new photos wait for the AI check.
+    let status = saved?.moderation_status
+    if (status === 'checking') status = await checkListing(ad.id)
     setSaving(false)
-    if (!error) onSave({ ...ad, ...form, price: Number(form.price), images: imageUrls })
+    if (!error) onSave({ ...ad, ...form, price: Number(form.price), images: imageUrls, moderation_status: status ?? ad.moderation_status })
   }
 
   const inputStyle = {
@@ -261,6 +265,12 @@ function AdRow({ ad, onView, onEdit, onToggleSold, onDelete, deleting }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3 }}>
           <span style={{ fontSize: 15, fontWeight: 900, color: '#1d3a6e' }}>{formatPriceFull(ad.price)}</span>
           {isSold && <span style={{ fontSize: 10, fontWeight: 700, background: '#d97706', color: '#fff', padding: '2px 7px', borderRadius: 99 }}>SOLD</span>}
+          {STATUS_LABEL[ad.moderation_status] && (
+            <span title="Only you can see this ad until it is approved" style={{
+              fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 99,
+              color: STATUS_LABEL[ad.moderation_status].color, background: STATUS_LABEL[ad.moderation_status].bg,
+            }}>{STATUS_LABEL[ad.moderation_status].text}</span>
+          )}
         </div>
         <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}>
           {ad.location} · {new Date(ad.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -376,7 +386,11 @@ export default function MyAdsModal() {
   function handleSaved(updated) {
     setAds(prev => prev.map(a => a.id === updated.id ? updated : a))
     setEditing(null)
-    showToast('Ad updated!', 'success')
+    const s = updated.moderation_status
+    if (s === 'pending') showToast('Ad updated. It will show again after a quick review.', 'warning')
+    else if (s === 'checking') showToast('Ad updated. It will show again once our safety check finishes.', 'success')
+    else if (s === 'blocked') showToast('This ad breaks our rules and is not shown.', 'error')
+    else showToast('Ad updated!', 'success')
   }
 
   function close() { setMyAdsOpen(false); setEditing(null); setSoldConfirm(null) }

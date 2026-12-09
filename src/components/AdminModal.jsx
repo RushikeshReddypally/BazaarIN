@@ -18,6 +18,7 @@ export default function AdminModal() {
 
   const allTabs = [
     { id: 'dashboard', label: 'Dashboard', icon: 'rr-stats' },
+    { id: 'review', label: 'Review', icon: 'rr-shield-check' },
     { id: 'listings', label: 'Listings', icon: 'rr-clipboard-list' },
     { id: 'verify', label: 'Verify', icon: 'rr-badge-check' },
     { id: 'messages', label: 'Messages', icon: 'rr-envelope' },
@@ -75,6 +76,7 @@ export default function AdminModal() {
       {/* Content */}
       <div style={{ maxWidth: 1200, margin: '0 auto', animation: 'adminPageIn 0.18s ease' }}>
         {tab === 'dashboard' && <DashboardTab />}
+        {tab === 'review' && <ReviewTab />}
         {tab === 'listings' && <ListingsTab />}
         {tab === 'verify' && <VerifyTab />}
         {tab === 'messages' && <MessagesTab />}
@@ -176,6 +178,139 @@ function StatCard({ icon, label, value, color }) {
 }
 
 /* ── Listings Manager ──────────────────────────────────── */
+/* ── Review: held, checking, removed and reported listings ── */
+const REVIEW_STATUS = {
+  checking: { label: 'Photos not checked yet', color: '#2563eb', bg: '#eff6ff' },
+  pending: { label: 'Held for review', color: '#b45309', bg: '#fffbeb' },
+  blocked: { label: 'Removed', color: '#b91c1c', bg: '#fef2f2' },
+  approved: { label: 'Live, reported', color: '#7c3aed', bg: '#f5f3ff' },
+}
+
+function ReviewTab() {
+  const { showToast } = useApp()
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [missing, setMissing] = useState(false)
+  const [busy, setBusy] = useState(null)
+  const [showRemoved, setShowRemoved] = useState(false)
+
+  useEffect(() => { load() }, [])
+
+  async function load() {
+    setLoading(true)
+    const { data, error } = await supabase.rpc('admin_review_queue')
+    if (error) {
+      setMissing(true)
+      setItems([])
+    } else {
+      setMissing(false)
+      setItems((data || []).map(r => ({ ...r.listing, reports: Number(r.reports), report_reasons: r.report_reasons || [] })))
+    }
+    setLoading(false)
+  }
+
+  async function act(l, action) {
+    if (action === 'ban' && !window.confirm(`Ban the seller of "${l.title}" for good?\n\nTheir email is blocked, they are signed out, all their ads are removed and the evidence is saved.`)) return
+    setBusy(l.id + action)
+    const { error } = await supabase.rpc('admin_moderate', { target_listing: l.id, action })
+    setBusy(null)
+    if (error) { showToast(error.message || 'Action failed', 'error'); return }
+    showToast({ approve: 'Approved: the ad is live', reject: 'Ad removed', ban: 'Seller banned and ads removed' }[action], 'success')
+    load()
+  }
+
+  if (loading) return <Loader />
+  if (missing) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center', color: '#6b7280', fontSize: 13.5 }}>
+        The review tools are not set up yet. Run <strong>supabase/moderation.sql</strong> in the Supabase SQL Editor.
+      </div>
+    )
+  }
+
+  const open = items.filter(l => l.moderation_status !== 'blocked')
+  const removed = items.filter(l => l.moderation_status === 'blocked')
+  const shown = showRemoved ? removed : open
+
+  return (
+    <div style={{ padding: 24 }}>
+      <div style={{ display: 'flex', gap: 10, marginBottom: 18, alignItems: 'center', flexWrap: 'wrap' }}>
+        {[[false, `To review (${open.length})`], [true, `Removed (${removed.length})`]].map(([v, label]) => (
+          <button key={label} onClick={() => setShowRemoved(v)} style={{
+            padding: '8px 14px', borderRadius: 99, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
+            border: showRemoved === v ? '1.5px solid #1d3a6e' : '1.5px solid #e5e7eb',
+            background: showRemoved === v ? '#1d3a6e' : '#fff', color: showRemoved === v ? '#fff' : '#374151',
+          }}>{label}</button>
+        ))}
+        <button onClick={load} style={{ marginLeft: 'auto', padding: '8px 14px', borderRadius: 8, border: '1.5px solid #e5e7eb', fontSize: 12.5, background: '#fff', cursor: 'pointer', fontWeight: 600, color: '#374151' }}>
+          Refresh
+        </button>
+      </div>
+
+      {shown.length === 0 ? (
+        <div style={{ padding: 40, textAlign: 'center', color: '#9ca3af', fontSize: 13 }}>
+          <Fi icon="rr-shield-check" style={{ fontSize: 28, display: 'block', marginBottom: 8, color: '#10b981' }} />
+          {showRemoved ? 'Nothing has been removed.' : 'Nothing to review. All clear.'}
+        </div>
+      ) : shown.map(l => {
+        const st = REVIEW_STATUS[l.moderation_status] || REVIEW_STATUS.pending
+        return (
+          <div key={l.id} style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 16, marginBottom: 12, display: 'flex', gap: 16 }}>
+            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+              {(l.images || []).slice(0, 3).map(src => (
+                <a key={src} href={src} target="_blank" rel="noreferrer" style={{ width: 84, height: 84, borderRadius: 8, overflow: 'hidden', background: '#f3f4f6', display: 'block' }}>
+                  <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: l.moderation_status === 'approved' ? 'none' : 'blur(8px)' }}
+                    onMouseEnter={e => { e.currentTarget.style.filter = 'none' }}
+                    onMouseLeave={e => { if (l.moderation_status !== 'approved') e.currentTarget.style.filter = 'blur(8px)' }} />
+                </a>
+              ))}
+              {!l.images?.length && <div style={{ width: 84, height: 84, borderRadius: 8, background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d1d5db', fontSize: 11 }}>No photo</div>}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 99, color: st.color, background: st.bg }}>{st.label}</span>
+                {l.reports > 0 && (
+                  <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 99, color: '#b91c1c', background: '#fee2e2' }}>
+                    {l.reports} report{l.reports > 1 ? 's' : ''}: {l.report_reasons.join(', ')}
+                  </span>
+                )}
+                <span style={{ fontSize: 11, color: '#9ca3af' }}>{new Date(l.created_at).toLocaleString('en-IN')}</span>
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#1a1a2e', marginTop: 6 }}>{l.title}</div>
+              <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+                {l.seller_name} · {l.location} · <strong style={{ color: '#e8473f' }}>{formatPrice(l.price)}</strong> · {categories.find(c => c.id === l.category)?.label || l.category}
+              </div>
+              {l.moderation_reason && <div style={{ fontSize: 12, color: st.color, marginTop: 6 }}><strong>Why:</strong> {l.moderation_reason}</div>}
+              <div style={{ fontSize: 12, color: '#4b5563', marginTop: 6, maxHeight: 54, overflow: 'hidden' }}>{l.description}</div>
+              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                {l.moderation_status !== 'approved' && (
+                  <ReviewButton onClick={() => act(l, 'approve')} busy={busy === l.id + 'approve'} color="#059669" bg="#ecfdf5">Approve</ReviewButton>
+                )}
+                {l.moderation_status !== 'blocked' && (
+                  <ReviewButton onClick={() => act(l, 'reject')} busy={busy === l.id + 'reject'} color="#b45309" bg="#fffbeb">Remove ad</ReviewButton>
+                )}
+                <ReviewButton onClick={() => act(l, 'ban')} busy={busy === l.id + 'ban'} color="#fff" bg="#dc2626">Ban seller</ReviewButton>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+      <div style={{ fontSize: 11.5, color: '#9ca3af', marginTop: 8 }}>
+        Photos of unchecked ads are blurred; hover to see them. Ban seller blocks the email for good, removes all their ads and keeps the evidence in the moderation_archive table.
+      </div>
+    </div>
+  )
+}
+
+function ReviewButton({ onClick, busy, color, bg, children }) {
+  return (
+    <button onClick={onClick} disabled={busy} style={{
+      padding: '6px 14px', borderRadius: 99, border: 'none', fontSize: 12, fontWeight: 700,
+      background: bg, color, cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.6 : 1,
+    }}>{busy ? '…' : children}</button>
+  )
+}
+
 function ListingsTab() {
   const { showToast } = useApp()
   const [listings, setListings] = useState([])
