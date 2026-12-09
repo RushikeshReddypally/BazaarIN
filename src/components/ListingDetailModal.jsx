@@ -4,6 +4,7 @@ import { formatPriceFull, formatPrice } from '../utils/format'
 import { useFavourite } from '../hooks/useFavourite'
 import { useVerification } from '../hooks/useVerification'
 import { supabase } from '../lib/supabase'
+import { reportListing, REPORT_REASONS, STATUS_LABEL } from '../lib/moderation'
 import { categoryIcons, categories } from '../data/categories.jsx'
 import { useSEO } from '../hooks/useSEO'
 import { buildListingPath, CAT_TO_SLUG, cityToSlug } from '../utils/routing'
@@ -29,6 +30,52 @@ const TrashIcon = DeleteIcon
 const PinIcon = MapPinIcon
 const CalIcon = CalendarIcon
 
+// "Report this ad": pick a reason, optionally add a note. Three reports from
+// different people hide the ad until the admin reviews it.
+function ReportBox({ listingId, onDone, onCancel, showToast }) {
+  const [reason, setReason] = useState('')
+  const [details, setDetails] = useState('')
+  const [sending, setSending] = useState(false)
+  async function send() {
+    setSending(true)
+    try {
+      await reportListing(listingId, reason, details)
+      showToast('Thanks. Our team will review this ad.', 'success')
+      onDone()
+    } catch (err) {
+      showToast(err.message, 'error')
+      if (/already reported/.test(err.message)) onDone()
+    } finally {
+      setSending(false)
+    }
+  }
+  return (
+    <div style={{ marginTop: 8, padding: 14, borderRadius: 12, border: '1.5px solid #fecaca', background: '#fff' }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>What's wrong with this ad?</div>
+      {REPORT_REASONS.map(([value, label]) => (
+        <label key={value} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#374151', padding: '4px 0', cursor: 'pointer' }}>
+          <input type="radio" name="report-reason" value={value} checked={reason === value} onChange={() => setReason(value)} />
+          {label}
+        </label>
+      ))}
+      <textarea
+        value={details} onChange={e => setDetails(e.target.value)} maxLength={500} rows={2}
+        placeholder="Anything else we should know? (optional)"
+        style={{ width: '100%', marginTop: 8, padding: '8px 10px', borderRadius: 8, border: '1.5px solid #e5e7eb', fontSize: 12.5, fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }}
+      />
+      <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+        <button type="button" onClick={send} disabled={!reason || sending} style={{
+          padding: '7px 14px', borderRadius: 99, border: 'none', fontSize: 12.5, fontWeight: 700,
+          background: reason ? '#dc2626' : '#fca5a5', color: '#fff', cursor: reason ? 'pointer' : 'default',
+        }}>{sending ? 'Sending…' : 'Send report'}</button>
+        <button type="button" onClick={onCancel} style={{
+          padding: '7px 14px', borderRadius: 99, border: '1.5px solid #e5e7eb', background: '#fff', fontSize: 12.5, fontWeight: 600, color: '#6b7280', cursor: 'pointer',
+        }}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
 export default function ListingDetailModal() {
   const {
     activeListing, setActiveListing,
@@ -41,6 +88,7 @@ export default function ListingDetailModal() {
   const [currentImg, setCurrentImg] = useState(0)
   const [listing, setListing] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const [similar, setSimilar] = useState([])
   const { isVerified: sellerVerified } = useVerification(listing?.user_id ? { id: listing.user_id } : null)
   const open = !!activeListing
@@ -66,6 +114,7 @@ export default function ListingDetailModal() {
   } : {})
 
   useEffect(() => {
+    setReporting(false)
     if (activeListing) { setListing(activeListing); setCurrentImg(0); setSimilar([]) }
     else setListing(null)
   }, [activeListing?.id])
@@ -352,6 +401,18 @@ export default function ListingDetailModal() {
               </div>
             )}
 
+            {isOwner && STATUS_LABEL[listing?.moderation_status] && (
+              <div style={{
+                marginTop: 24, padding: '12px 16px', borderRadius: 10, fontSize: 12.5,
+                color: STATUS_LABEL[listing.moderation_status].color, background: STATUS_LABEL[listing.moderation_status].bg,
+              }}>
+                <strong>{STATUS_LABEL[listing.moderation_status].text}:</strong>{' '}
+                {listing.moderation_status === 'blocked'
+                  ? 'this ad breaks our rules and is not shown to anyone.'
+                  : 'only you can see this ad until our team has checked it.'}
+              </div>
+            )}
+
             {/* Safety tip */}
             <div style={{
               marginTop: 24, padding: '12px 16px', borderRadius: 10,
@@ -537,11 +598,20 @@ export default function ListingDetailModal() {
             </div>
 
             {/* Report */}
-            {!isOwner && (
-              <button style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: '#9ca3af', display: 'flex', alignItems: 'center', gap: 5, padding: '4px 0' }}>
+            {!isOwner && !reporting && (
+              <button
+                onClick={() => {
+                  if (!user) { setPendingAction(() => () => setReporting(true)); setLoginOpen(true); return }
+                  setReporting(true)
+                }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: '#9ca3af', display: 'flex', alignItems: 'center', gap: 5, padding: '4px 0' }}
+              >
                 <FlagIcon size={12} />
                 Report this ad
               </button>
+            )}
+            {!isOwner && reporting && (
+              <ReportBox listingId={activeListing.id} showToast={showToast} onDone={() => setReporting(false)} onCancel={() => setReporting(false)} />
             )}
           </div>
         </div>

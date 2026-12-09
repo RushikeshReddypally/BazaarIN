@@ -49,6 +49,9 @@
   "functions": {
     "api/support-bot.js": {
       "maxDuration": 30
+    },
+    "api/moderate-listing.js": {
+      "maxDuration": 60
     }
   }
 }
