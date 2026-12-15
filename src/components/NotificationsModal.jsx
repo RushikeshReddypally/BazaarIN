@@ -85,7 +85,7 @@ export default function NotificationsModal() {
                 Mark all read
               </button>
             )}
-            <button className="modal-x" onClick={close} style={{ position: 'static', width: 30, height: 30 }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
+            <button className="modal-x" onClick={close} style={{ position: 'static', float: 'none', margin: 0, boxShadow: 'none', width: 30, height: 30 }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
           </div>
         </div>
 

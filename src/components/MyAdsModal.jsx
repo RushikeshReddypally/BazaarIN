@@ -397,8 +397,9 @@ export default function MyAdsModal() {
 
   return (
     <div className={`overlay${myAdsOpen ? ' open' : ''}`} style={{ zIndex: 1500 }} onClick={e => e.target === e.currentTarget && close()}>
-      <div className="modal modal-wide" style={{ maxWidth: 620, padding: '32px 28px 28px', minHeight: 420, display: 'flex', flexDirection: 'column' }}>
-        <button className="modal-x" onClick={close}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
+      <div className="modal modal-wide" style={{ maxWidth: 620, padding: '32px 28px 28px', '--modal-pad-top': '32px', '--modal-pad-right': '28px', minHeight: 420, display: 'flex', flexDirection: 'column' }}>
+        {/* Flex column: no float, so pin it right and take no height. */}
+        <button className="modal-x" onClick={close} style={{ alignSelf: 'flex-end', flexShrink: 0, marginBottom: -32 }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
 
         {/* Mark as Sold confirmation */}
         {soldConfirm && (
