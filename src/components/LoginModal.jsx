@@ -56,7 +56,7 @@ export default function LoginModal() {
   }
 
   return (
-    <div className={`overlay${loginOpen ? ' open' : ''}`} style={{ zIndex: 1350 }}
+    <div className={`overlay${loginOpen ? ' open' : ''}`} style={{ zIndex: 1550 }}
       onClick={e => e.target === e.currentTarget && close()}>
       <div className="modal">
         <button className="modal-x" onClick={close}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>

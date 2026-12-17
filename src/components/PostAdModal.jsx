@@ -400,8 +400,8 @@ export default function PostAdModal() {
   const extraFields = catConfig?.fields ?? []
 
   return (
-    <div className={`overlay${postOpen ? ' open' : ''}`} style={{ zIndex: 1300 }} onClick={e => e.target === e.currentTarget && close()}>
-      <div className="modal modal-wide" style={{ maxWidth: 660, padding: '28px 32px 28px', maxHeight: '92vh', overflowY: 'auto' }}>
+    <div className={`overlay${postOpen ? ' open' : ''}`} style={{ zIndex: 1500 }} onClick={e => e.target === e.currentTarget && close()}>
+      <div className="modal modal-wide" style={{ maxWidth: 660, padding: '28px 32px 28px', '--modal-pad-top': '28px', '--modal-pad-right': '32px', maxHeight: '92vh', overflowY: 'auto' }}>
         <button className="modal-x" onClick={close}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
 
         <div className="modal-logo">Post a Free Ad</div>

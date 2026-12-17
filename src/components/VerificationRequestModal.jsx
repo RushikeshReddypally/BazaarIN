@@ -119,7 +119,7 @@ export default function VerificationRequestModal({ user, onClose, onSubmit, show
   }
 
   return (
-    <div className="overlay open" style={{ zIndex: 1400 }} onClick={e => e.target === e.currentTarget && handleClose()}>
+    <div className="overlay open" style={{ zIndex: 1600 }} onClick={e => e.target === e.currentTarget && handleClose()}>
       <div className="modal" style={{ maxWidth: 420 }}>
         <button className="modal-x" onClick={handleClose}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
 
