@@ -62,7 +62,7 @@ export default function NotificationsModal() {
   return (
     <div
       className={`overlay${notifOpen ? ' open' : ''}`}
-      style={{ zIndex: 1300 }}
+      style={{ zIndex: 1500 }}
       onClick={e => e.target === e.currentTarget && close()}
     >
       <div className="modal modal-wide" style={{ maxWidth: 460, padding: 0, overflow: 'hidden' }}>
@@ -85,7 +85,7 @@ export default function NotificationsModal() {
                 Mark all read
               </button>
             )}
-            <button className="modal-x" onClick={close} style={{ position: 'static', width: 30, height: 30 }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
+            <button className="modal-x" onClick={close} style={{ position: 'static', float: 'none', margin: 0, boxShadow: 'none', width: 30, height: 30 }}><Fi icon="rr-cross" style={{ fontSize: '0.75em' }} /></button>
           </div>
         </div>
 

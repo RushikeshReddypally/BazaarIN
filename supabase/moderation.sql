@@ -346,3 +346,9 @@ REVOKE ALL ON FUNCTION public.admin_review_queue() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_review_queue() TO authenticated;
 
 COMMIT;
+
+-- Check: this row only appears when the whole script ran.
+SELECT 'Moderation installed' AS result,
+       count(*) AS listings,
+       count(*) FILTER (WHERE moderation_status = 'approved') AS approved
+FROM public.listings;
