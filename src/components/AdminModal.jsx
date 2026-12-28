@@ -258,7 +258,7 @@ function ReviewTab() {
           <div key={l.id} style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 16, marginBottom: 12, display: 'flex', gap: 16 }}>
             <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
               {(l.images || []).slice(0, 3).map(src => (
-                <a key={src} href={src} target="_blank" rel="noreferrer" style={{ width: 84, height: 84, borderRadius: 8, overflow: 'hidden', background: '#f3f4f6', display: 'block' }}>
+                <a key={src} href={/^https?:\/\//i.test(src) ? src : undefined} target="_blank" rel="noreferrer" style={{ width: 84, height: 84, borderRadius: 8, overflow: 'hidden', background: '#f3f4f6', display: 'block' }}>
                   <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: l.moderation_status === 'approved' ? 'none' : 'blur(8px)' }}
                     onMouseEnter={e => { e.currentTarget.style.filter = 'none' }}
                     onMouseLeave={e => { if (l.moderation_status !== 'approved') e.currentTarget.style.filter = 'blur(8px)' }} />
