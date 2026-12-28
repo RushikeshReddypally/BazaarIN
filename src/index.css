@@ -332,7 +332,16 @@ h1.hero-h span{
   overflow:hidden;
   transition:transform .4s var(--spring),box-shadow .4s var(--ease);
 }
-.hcard:hover{transform:translateY(-6px) scale(1.01)!important;box-shadow:var(--sh-xl)}
+.hcard:not(.hcard-orbit):hover{transform:translateY(-6px) scale(1.01)!important;box-shadow:var(--sh-xl)}
+/* Revolving hero cards: Hero.jsx moves each card round an ellipse every
+   frame (transform, z-index, opacity); the front card is largest. */
+.hcard.hcard-orbit{
+  width:230px;left:50%;top:50%;
+  animation:none;
+  will-change:transform,opacity;
+  transition:box-shadow .3s var(--ease);
+}
+.hcard.hcard-orbit:hover{box-shadow:var(--sh-xl)}
 .hcard-1{width:260px;top:20px;left:0;transform:rotate(-3deg);animation:float1 7s ease-in-out infinite}
 .hcard-2{width:240px;top:60px;right:20px;transform:rotate(2deg);animation:float2 9s ease-in-out infinite}
 .hcard-3{width:220px;bottom:40px;left:40px;transform:rotate(1deg);animation:float3 8s ease-in-out infinite}
