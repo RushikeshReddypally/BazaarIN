@@ -1,11 +1,9 @@
 import { useApp } from '../context/AppContext'
 import { PAGE_SLUGS } from '../data/contentPages'
-import { categoryIcons } from '../data/categories.jsx'
 import XIcon from './icons/XIcon'
 import LinkedInIcon from './icons/LinkedInIcon'
 import FacebookIcon from './icons/FacebookIcon'
 import YouTubeIcon from './icons/YouTubeIcon'
-import PlayStoreIcon from './icons/PlayStoreIcon'
 
 const links = {
   Company: ['About Us', 'Careers', 'Press', 'Blog'],
@@ -22,7 +20,6 @@ const socials = [
 
 export default function Footer() {
   const { setActiveContentPage } = useApp()
-  const AppStoreIcon = categoryIcons.mobiles
 
   function openPage(e, page) {
     e.preventDefault()
@@ -66,16 +63,6 @@ export default function Footer() {
           <div>
             © 2026 BazaarTrade.in · Made with love in India
             <span style={{ opacity: 0.6 }}> · Icons: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>Uicons by Flaticon</a></span>
-          </div>
-          <div className="footer-badges">
-            <div className="app-badge">
-              <AppStoreIcon size={14} style={{ flexShrink: 0 }} />
-              App Store
-            </div>
-            <div className="app-badge">
-              <PlayStoreIcon size={14} style={{ flexShrink: 0 }} />
-              Play Store
-            </div>
           </div>
         </div>
       </div>
